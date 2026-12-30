@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="lift">
+  <path d="M3 10C3 7.8 7 6 12 6S21 7.8 21 10S17 14 12 14S3 12.2 3 10Z" />
+  <path d="M8 10C8 9 9.8 8.2 12 8.2S16 9 16 10S14.2 11.8 12 11.8S8 11 8 10Z" />
+  <path d="M7 13.34L7 19C7 20 9.2 21 12 21S17 20 17 19L17 13.34" />
+  <path data-ox="12" data-oy="6.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="-1.2" data-c2="1" data-k2="1" data-t2="0.4" data-w2="0.6" data-v2="0.06" d="M5.5 10L5.5 3" />
+  <path data-ox="12" data-oy="6.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="-1.2" data-c2="1" data-k2="1" data-t2="0.4" data-w2="0.6" data-v2="0.06" d="M18.5 10L18.5 3" />
+</svg>

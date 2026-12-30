@@ -10,6 +10,18 @@ import { root } from './paths.ts'
 
 const source = process.argv[2]
 if (!source) throw new Error('usage: pnpm draw <spec file>')
+const server = process.env['AUTOSVG_DRAW_URL']
+if (server) {
+  const path = resolve(process.env['INIT_CWD'] ?? '.', source)
+  // this run's own picture, beside its spec: parallel runs never overwrite each other's
+  const response = await fetch(server, {
+    method: 'POST',
+    headers: { 'x-sheet': `${path}.png` },
+    body: readFileSync(path, 'utf8'),
+  })
+  console.log(await response.text())
+  process.exit(response.ok ? 0 : 1)
+}
 let started: Promise<Bench> | undefined
 const bench = (): Promise<Bench> => {
   started ??= Bench.start()

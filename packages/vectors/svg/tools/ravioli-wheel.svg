@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="swing">
+  <path data-ox="9.5" data-oy="9.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M9.5 3.5C10.3 3.5 10.8 4.6 11.5 4.8S13.3 4.5 13.8 5.1S13.8 6.7 14.1 7.4S15.5 8.5 15.5 9.3S14.4 10.5 14.1 11.2S14.3 12.9 13.8 13.5S12.2 13.5 11.5 13.8S10.3 15 9.5 15S8.2 14 7.5 13.7S5.7 14 5.2 13.4S5.2 11.8 4.9 11.1S3.5 10 3.5 9.3S4.6 8.1 4.9 7.4S4.7 5.7 5.2 5.1S6.8 5.1 7.5 4.8S8.7 3.5 9.5 3.5Z" />
+  <circle data-ox="9.5" data-oy="9.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" cx="9.5" cy="9.5" r="0.5" />
+  <path data-ox="9.5" data-oy="9.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M9.15 9.15L14.73 14.43" />
+  <path data-ox="9.5" data-oy="9.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M14.23 14.78A1.75 1.75 0 0 1 16.71 14.78L19.89 17.96A1.75 1.75 0 0 1 19.88 20.44L19.88 20.44A1.75 1.75 0 0 1 17.41 20.44L14.23 17.26A1.75 1.75 0 0 1 14.23 14.78Z" />
+</svg>

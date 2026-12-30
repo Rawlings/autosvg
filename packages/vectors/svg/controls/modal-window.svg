@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="open">
+  <path d="M2 6.5L2 5.5C2 3.8 3.3 2.5 5 2.5L6.5 2.5M17.5 2.5L19 2.5C20.7 2.5 22 3.8 22 5.5L22 6.5M22 17.5L22 18.5C22 20.2 20.7 21.5 19 21.5L17.5 21.5M6.5 21.5L5 21.5C3.3 21.5 2 20.2 2 18.5L2 17.5" />
+  <rect data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" x="5" y="5.5" width="14" height="13" rx="2" />
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M13.8 8.3L16.2 10.7M16.2 8.3L13.8 10.7" />
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M8 9.5L10.5 9.5" />
+  <rect data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" x="8" y="13" width="8" height="3" rx="1.5" />
+</svg>

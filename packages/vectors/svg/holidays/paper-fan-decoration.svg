@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="pop">
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M20.80 12.00Q22.24 14.74 19.62 16.40Q19.50 19.50 16.40 19.62Q14.74 22.24 12.00 20.80Q9.26 22.24 7.60 19.62Q4.50 19.50 4.38 16.40Q1.76 14.74 3.20 12.00Q1.76 9.26 4.38 7.60Q4.50 4.50 7.60 4.38Q9.26 1.76 12.00 3.20Q14.74 1.76 16.40 4.38Q19.50 4.50 19.62 7.60Q22.24 9.26 20.80 12.00z" />
+  <circle data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" cx="12" cy="12" r="3" />
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M12.00 15.00L12.00 20.80M9.40 13.50L4.38 16.40M9.40 10.50L4.38 7.60M12.00 9.00L12.00 3.20M14.60 10.50L19.62 7.60M14.60 13.50L19.62 16.40" />
+</svg>

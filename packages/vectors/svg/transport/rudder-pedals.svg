@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="press">
+  <path data-ox="7" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="-1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M4.11 5.61A2 2 0 0 1 6.11 3.5L7.89 3.5A2 2 0 0 1 9.89 5.61L9.6 11.11A2 2 0 0 1 7.6 13L6.4 13A2 2 0 0 1 4.4 11.11Z" />
+  <path data-ox="17" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M14.11 5.61A2 2 0 0 1 16.11 3.5L17.89 3.5A2 2 0 0 1 19.89 5.61L19.6 11.11A2 2 0 0 1 17.6 13L16.4 13A2 2 0 0 1 14.4 11.11Z" />
+  <path data-ox="7" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="-1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M6 7L8 7" />
+  <path data-ox="7" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="-1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M6 9.5L8 9.5" />
+  <path data-ox="17" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M16 7L18 7" />
+  <path data-ox="17" data-oy="3.5" data-c1="1" data-k1="1" data-w1="0.5" data-y1="1" data-c2="1" data-k2="1" data-t2="0.35" data-w2="0.5" data-h2="0.06" d="M16 9.5L18 9.5" />
+  <path d="M7 13L7 17.5A1.5 1.5 0 0 0 8.5 19L15.5 19A1.5 1.5 0 0 0 17 17.5L17 13" />
+  <path d="M12 19L12 21.5" />
+</svg>

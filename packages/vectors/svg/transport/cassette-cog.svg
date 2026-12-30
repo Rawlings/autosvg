@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="spin">
+  <path data-ox="12.05" data-oy="12.07" data-c1="1" data-k1="2" data-n1="1" data-r1="16" d="M12.00 4.40 L14.68 2.88 L15.70 3.25 L16.11 5.61 L19.18 5.78 L19.84 6.64 L18.91 8.84 L21.40 10.65 L21.50 11.73 L19.52 13.08 L20.64 15.95 L20.14 16.91 L17.74 16.98 L17.14 19.99 L16.19 20.53 L14.14 19.29 L12.00 21.50 L10.92 21.44 L9.86 19.29 L6.86 19.99 L5.99 19.35 L6.26 16.98 L3.36 15.95 L2.96 14.94 L4.48 13.08 L2.60 10.65 L2.81 9.58 L5.09 8.84 L4.82 5.78 L5.58 5.00 L7.89 5.61 L9.32 2.88 L10.38 2.64z" />
+  <circle data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-t1="0.2" data-w1="0.7" data-r1="-16" data-s1="0.08" cx="12" cy="12" r="4.5" />
+  <circle data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-t1="0.2" data-w1="0.7" data-r1="-16" data-s1="0.08" cx="12" cy="12" r="2" />
+</svg>

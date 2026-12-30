@@ -80,4 +80,4 @@ The motion is a real verb of the object, at least 0.8 units or 3 degrees. Parts 
 
 **State**, only when the object has a lasting condition (open, on, full, off): `state <name>`, then `turn <shapes> @pivot <deg>`, `shift <shapes> dx,dy`, `grow <shapes> @pivot <scale>`, `hide <shapes>`, `add <shape line>`.
 
-**Categories** (the word after the name): actions controls status shapes files design charts code time computing connectivity sound photo people communication shopping fashion home (house and furniture) food (food and kitchen) garden places transport weather nature tools (DIY) health (health and sport) play learning (science and school)
+**Categories** (the word after the name): actions controls status shapes files design charts code time computing connectivity sound photo people communication shopping fashion home (house and furniture) food (food and kitchen) garden places transport weather nature tools (DIY) health (health and sport) play learning (science and school) medical sport science holidays animals space buildings energy agriculture appliances produce drinks baby beauty office industry safety instruments

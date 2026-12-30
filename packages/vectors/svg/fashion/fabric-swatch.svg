@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="flutter">
+  <path data-ox="12" data-oy="5.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M5 3.5A0.5 0.5 0 0 1 5.5 3L18.5 3A0.5 0.5 0 0 1 19 3.5L19 19.27A0.5 0.5 0 0 1 18.83 19.65L17.02 21.22A0.5 0.5 0 0 1 16.37 21.23L14.63 19.77A0.5 0.5 0 0 0 13.98 19.78L12.33 21.21A0.5 0.5 0 0 1 11.67 21.21L10.02 19.78A0.5 0.5 0 0 0 9.37 19.77L7.63 21.23A0.5 0.5 0 0 1 6.98 21.22L5.17 19.65A0.5 0.5 0 0 1 5 19.27Z" />
+  <path data-ox="12" data-oy="5.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M5 8L19 8" />
+  <circle data-ox="12" data-oy="5.5" data-c1="1" data-k1="2" data-r1="8" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" cx="12" cy="5.5" r="0.5" />
+</svg>
