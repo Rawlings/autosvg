@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="pop">
+  <circle data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" cx="12" cy="12" r="9" />
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M16.6 13.69A0.5 0.5 0 0 1 16.45 14.05L14.05 16.45A0.5 0.5 0 0 1 13.69 16.6L10.31 16.6A0.5 0.5 0 0 1 9.95 16.45L7.55 14.05A0.5 0.5 0 0 1 7.4 13.69L7.4 10.31A0.5 0.5 0 0 1 7.55 9.95L9.95 7.55A0.5 0.5 0 0 1 10.31 7.4L13.69 7.4A0.5 0.5 0 0 1 14.05 7.55L16.45 9.95A0.5 0.5 0 0 1 16.6 10.31Z" />
+  <path data-ox="12" data-oy="12" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M16.6 13.9L20.3 15.4M13.9 16.6L15.4 20.3M10.1 16.6L8.6 20.3M7.4 13.9L3.7 15.4M7.4 10.1L3.7 8.6M10.1 7.4L8.6 3.7M13.9 7.4L15.4 3.7M16.6 10.1L20.3 8.6" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="whir">
+  <rect x="2.5" y="12.5" width="19" height="8.5" rx="2" />
+  <path data-ox="12" data-oy="8.25" data-c1="1" data-k1="2" data-n1="3" data-x1="0.8" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M4.56 12.5A0.5 0.5 0 0 1 4.07 11.94L4.95 4.44A0.5 0.5 0 0 1 5.44 4L6.56 4A0.5 0.5 0 0 1 7.05 4.44L7.93 11.94A0.5 0.5 0 0 1 7.44 12.5Z" />
+  <path data-ox="12" data-oy="8.25" data-c1="1" data-k1="2" data-n1="3" data-x1="0.8" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M10.56 12.5A0.5 0.5 0 0 1 10.07 11.94L10.95 4.44A0.5 0.5 0 0 1 11.44 4L12.56 4A0.5 0.5 0 0 1 13.05 4.44L13.93 11.94A0.5 0.5 0 0 1 13.44 12.5Z" />
+  <path data-ox="12" data-oy="8.25" data-c1="1" data-k1="2" data-n1="3" data-x1="0.8" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M16.56 12.5A0.5 0.5 0 0 1 16.07 11.94L16.95 4.44A0.5 0.5 0 0 1 17.44 4L18.56 4A0.5 0.5 0 0 1 19.05 4.44L19.93 11.94A0.5 0.5 0 0 1 19.44 12.5Z" />
+  <circle cx="17" cy="17" r="1.5" />
+  <path d="M6 16.75L11 16.75" />
+</svg>

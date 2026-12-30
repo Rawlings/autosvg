@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="flutter">
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M7.5 3C10.5 4.5 11.8 6.5 11.6 8.5S11 12 11.4 14S12 19.5 14 21.5" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M15.9 7.87C14.17 8.38 12.64 7.09 13.03 5.07C14.22 5.68 15.42 5.64 16.05 4.74C17.11 4.71 18.36 4.32 19.37 3.74C18.97 4.84 18.8 6.13 18.96 7.18C18.18 7.96 18.35 9.15 19.16 10.21C17.23 10.95 15.7 9.66 15.9 7.87Z" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M11.6 8.3L15.9 7.87" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M7.99 12.01C9.76 11.66 11.17 13.07 10.61 15.05C9.47 14.34 8.27 14.27 7.57 15.12C6.51 15.05 5.23 15.33 4.17 15.83C4.67 14.77 4.95 13.49 4.88 12.43C5.73 11.73 5.66 10.53 4.95 9.39C6.93 8.83 8.34 10.24 7.99 12.01Z" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M11.2 11.2L7.99 12.01" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M15.81 15.81C15.46 14.04 16.87 12.63 18.85 13.19C18.14 14.33 18.07 15.53 18.92 16.23C18.85 17.29 19.13 18.57 19.63 19.63C18.57 19.13 17.29 18.85 16.23 18.92C15.53 18.07 14.33 18.14 13.19 18.85C12.63 16.87 14.04 15.46 15.81 15.81Z" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M11.4 14.2L15.81 15.81" />
+  <path data-ox="11.7" data-oy="2.6" data-c1="1" data-k1="2" data-r1="6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M7.5 3C5.5 2 3.5 3 3.8 4.8S6.2 6 6.5 4.8" />
+</svg>

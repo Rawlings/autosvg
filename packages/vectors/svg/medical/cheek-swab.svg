@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="rub">
+  <circle cx="10.5" cy="12.5" r="8.5" />
+  <circle cx="8" cy="10.5" r="0.5" />
+  <circle cx="13" cy="10.5" r="0.5" />
+  <path d="M7.5 15.5C9 17 11 17 12.5 16" />
+  <path data-ox="18" data-oy="12" data-c1="1" data-k1="2" data-n1="3" data-x1="1" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M17.11 13.34L22 7" />
+  <circle data-ox="18" data-oy="12" data-c1="1" data-k1="2" data-n1="3" data-x1="1" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" cx="16" cy="15" r="2" />
+</svg>

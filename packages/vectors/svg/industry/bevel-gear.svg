@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="swing">
+  <path data-ox="8.5" data-oy="17.5" data-c1="1" data-k1="2" data-n1="3" data-x1="0.9" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M3.12 17.39A0.75 0.75 0 0 0 3.77 18.5L13.23 18.5A0.75 0.75 0 0 0 13.88 17.39L12.21 14.39A0.75 0.75 0 0 0 11.56 14L5.44 14A0.75 0.75 0 0 0 4.79 14.39Z" />
+  <path data-ox="8.5" data-oy="17.5" data-c1="1" data-k1="2" data-n1="3" data-x1="0.9" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M7 14L6 18.5M10 14.5L11 18.5" />
+  <path data-ox="8.5" data-oy="17.5" data-c1="1" data-k1="2" data-n1="3" data-x1="0.9" data-c2="1" data-k2="1" data-w2="0.5" data-s2="0.03" d="M8.5 18.5L8.5 21" />
+  <path d="M17.39 3.12A0.75 0.75 0 0 1 18.5 3.77L18.5 13.23A0.75 0.75 0 0 1 17.39 13.88L14.39 12.21A0.75 0.75 0 0 1 14 11.56L14 5.44A0.75 0.75 0 0 1 14.39 4.79Z" />
+  <path d="M14 7L18.5 6M14.5 10L18.5 11" />
+  <path d="M18.5 8.5L21 8.5" />
+</svg>

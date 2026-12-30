@@ -1,0 +1,287 @@
+// Written from compact specs (tools/src/lib/spec.ts). Plain TypeScript: edit it by hand if you need to.
+import { ALL, flicker, on, P, type PoseSpec, pop, pulse, ramp, rattle, swing, withStates } from '../../poses/dsl.ts'
+import { path, pline, poly, R, type Recipe, rect, round } from '../../recipe-kit.ts'
+
+export const categories: Record<string, string> = {
+  'logic-probe': 'computing',
+  'power-bank-board': 'computing',
+  'screw-terminal': 'computing',
+  'barrel-jack': 'computing',
+  'banana-plug': 'computing',
+  'alligator-clip': 'computing',
+  'test-lead': 'computing',
+  perfboard: 'computing',
+  'seven-segment-display': 'computing',
+  'lcd-module': 'computing',
+  'oled-screen': 'computing',
+  'dot-matrix': 'computing',
+  solenoid: 'computing',
+  'piezo-buzzer': 'computing',
+  'electret-mic': 'computing',
+  'vibration-motor': 'computing',
+  'ultrasonic-sensor': 'computing',
+  'infrared-sensor': 'computing',
+  'accelerometer-chip': 'computing',
+}
+
+export const recipes: Record<string, Recipe> = {
+  'logic-probe': (p) => [
+    poly(
+      [
+        [12.27, 6.28],
+        [17.22, 11.23],
+        [9.44, 19.01],
+        [4.49, 14.06],
+      ],
+      [2.5, 2.5, 2.5, 2.5],
+      p,
+    ),
+    poly(
+      [
+        [5.55, 15.12],
+        [8.38, 17.95],
+        [3.08, 20.42],
+      ],
+      [0.5, 0.5, 0.5],
+      p,
+    ),
+    round(12.5, 11, 1.5, p),
+    round(9.5, 14, 1.5, p),
+    path('M14.75 8.75C16.25 7.25 15.75 4.75 17.5 4S21 4.75 20.25 7S18.5 11 18.5 13.5'),
+    poly(
+      [
+        [17, 13.5],
+        [20, 13.5],
+        [18.5, 17],
+      ],
+      [0.5, 0.5, 0.5],
+      p,
+    ),
+  ],
+  'power-bank-board': (p) => [
+    rect(4.5, 5.5, 17, 13, R(2, p, 6.5)),
+    rect(2.5, 9, 4.5, 6, R(0.5, p, 2.25)),
+    poly(
+      [
+        [15.5, 8.5],
+        [11.5, 12.75],
+        [14, 12.75],
+        [13, 16],
+        [17.5, 11.25],
+        [14.75, 11.25],
+      ],
+      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      p,
+    ),
+  ],
+  'screw-terminal': (p) => [
+    rect(3, 3, 18, 15.5, R(2, p, 7.75)),
+    path('M3 11h18M12 3v15.5'),
+    path('M5.5 7c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zM6.05 8.45l2.9-2.9'),
+    path('M14.5 7c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zM15.05 8.45l2.9-2.9'),
+    path('M6 13.5h3V16H6zM15 13.5h3V16h-3z'),
+    path('M7.5 18.5v3M16.5 18.5v3'),
+  ],
+  'barrel-jack': (p) => [
+    rect(3.5, 3.5, 17, 14.5, R(2.5, p, 7.25)),
+    round(12, 11, 4.5, p),
+    round(12, 11, 1.5, p),
+    path('M7 18v3.5M12 18v3.5M17 18v3.5'),
+  ],
+  'banana-plug': (p) => [
+    rect(6.5, 7.5, 8, 7, R(2, p, 3.5)),
+    path('M9 7.5L9 14.5M11.5 7.5L11.5 14.5'),
+    path('M14.5 9C17 8.2 20 8.2 21.5 11C20 13.8 17 13.8 14.5 13'),
+    path('M17 11L21.5 11'),
+    path('M6.5 11C4 11 5 17 2.5 17'),
+  ],
+  'alligator-clip': (p) => [
+    poly(
+      [
+        [2.5, 7.5],
+        [12, 6],
+        [21.5, 3.5],
+        [21.5, 7.5],
+        [13, 10.5],
+        [9.5, 10.5],
+        [8, 11.5],
+        [6.5, 10.5],
+        [5, 11.5],
+        [3.5, 10.5],
+        [2.5, 10.5],
+      ],
+      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      p,
+    ),
+    poly(
+      [
+        [2.5, 16.5],
+        [12, 18],
+        [21.5, 20.5],
+        [21.5, 16.5],
+        [13, 13.5],
+        [9.5, 13.5],
+        [8, 12.5],
+        [6.5, 13.5],
+        [5, 12.5],
+        [3.5, 13.5],
+        [2.5, 13.5],
+      ],
+      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      p,
+    ),
+    round(13, 12, 1.5, p),
+  ],
+  'test-lead': (p) => [
+    rect(4.5, 7, 4, 8, R(1, p, 2)),
+    rect(15.5, 7, 4, 8, R(1, p, 2)),
+    path('M6.5 7L6.5 2.5'),
+    path('M17.5 7L17.5 2.5'),
+    path('M6.5 15c0 8 11 8 11 0'),
+  ],
+  perfboard: (p) => [
+    rect(2.5, 4, 19, 16, R(2, p, 8)),
+    path(
+      'M4.5 7c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zM17.5 7c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zM4.5 17c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zM17.5 17c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1z',
+    ),
+    path(
+      'M9 8h.5v.5H9zM12 8h.5v.5H12zM15 8h.5v.5H15zM9 12h.5v.5H9zM12 12h.5v.5H12zM15 12h.5v.5H15zM9 16h.5v.5H9zM12 16h.5v.5H12zM15 16h.5v.5H15zM5.5 12h.5v.5H5.5zM18 12h.5v.5H18z',
+    ),
+    path('M9 8v4l3 4h3M12 8l3 4h3.5'),
+  ],
+  'seven-segment-display': (p) => [
+    rect(4.5, 2.5, 15, 19, R(2, p, 7.5)),
+    path('M10.5 6h3M10.5 12h3M10.5 18h3'),
+    path('M8.5 7.5v3M15.5 7.5v3'),
+    path('M8.5 13.5v3M15.5 13.5v3'),
+  ],
+  'lcd-module': (p) => [
+    rect(2.5, 4.5, 19, 15, R(2, p, 7.5)),
+    rect(5.5, 7.5, 13, 6.5, R(1, p, 3.25)),
+    path('M6 16.25h1v1H6zM9.75 16.25h1v1h-1zM13.25 16.25h1v1h-1zM17 16.25h1v1h-1z'),
+  ],
+  'oled-screen': (p) => [
+    rect(2.5, 5, 19, 16.5, R(2, p, 8.25)),
+    rect(5, 11, 14, 6, R(0.5, p, 3)),
+    path('M5 7.5h1v1H5zM18 7.5h1v1h-1zM5 18.5h1v1H5zM18 18.5h1v1h-1z'),
+    path('M8 2.5V5M10.75 2.5V5M13.25 2.5V5M16 2.5V5'),
+  ],
+  'dot-matrix': (p) => [
+    round(4.5, 14, 2, p),
+    round(9.5, 19, 2, p),
+    round(14.5, 14, 2, p),
+    round(19.5, 9, 2, p),
+    path(
+      'M4 3.5L5 3.5L5 4.5L4 4.5ZM9 3.5L10 3.5L10 4.5L9 4.5ZM14 3.5L15 3.5L15 4.5L14 4.5ZM19 3.5L20 3.5L20 4.5L19 4.5ZM4 8.5L5 8.5L5 9.5L4 9.5ZM9 8.5L10 8.5L10 9.5L9 9.5ZM14 8.5L15 8.5L15 9.5L14 9.5ZM9 13.5L10 13.5L10 14.5L9 14.5ZM19 13.5L20 13.5L20 14.5L19 14.5ZM4 18.5L5 18.5L5 19.5L4 19.5ZM14 18.5L15 18.5L15 19.5L14 19.5ZM19 18.5L20 18.5L20 19.5L19 19.5Z',
+    ),
+  ],
+  solenoid: () => [
+    path(
+      'M4.75 21V17C3.84 17 3.04 14.62 3.31 12C3.58 9.38 4.93 7 6.38 7C7.82 7 9.17 9.38 9.44 12C9.71 14.62 8.91 17 8 17C7.09 17 6.29 14.62 6.56 12C6.83 9.38 8.18 7 9.62 7C11.07 7 12.42 9.38 12.69 12C12.96 14.62 12.16 17 11.25 17C10.34 17 9.54 14.62 9.81 12C10.08 9.38 11.43 7 12.87 7C14.32 7 15.67 9.38 15.94 12C16.21 14.62 15.41 17 14.5 17V21',
+    ),
+    path('M15.94 12L21.5 12M21.5 9.5L21.5 14.5'),
+    path('M16.5 4.5h5M20 3l1.5 1.5L20 6'),
+  ],
+  'piezo-buzzer': (p) => [
+    round(10, 10.5, 7, p),
+    round(10, 10.5, 2, p),
+    path('M7.5 17L7.5 21.5'),
+    path('M12.5 17L12.5 21.5'),
+    path('M19.5 6.5c2 2.5 2 5.5 0 8'),
+  ],
+  'electret-mic': () => [
+    path('M4 8c0-2.5 3.6-4.5 8-4.5s8 2 8 4.5-3.6 4.5-8 4.5S4 10.5 4 8z'),
+    path('M4 8v5.5c0 2.5 3.6 4.5 8 4.5s8-2 8-4.5V8'),
+    path('M8.5 6h1v1h-1zM11.5 6h1v1h-1zM14.5 6h1v1h-1zM8.5 9h1v1h-1zM11.5 9h1v1h-1zM14.5 9h1v1h-1z'),
+    path('M9 17.64L9 21.5M15 17L15 21.5'),
+  ],
+  'vibration-motor': (p) => [
+    round(12, 12, 6, p),
+    round(12, 12, 2, p),
+    pline(
+      [
+        [3.5, 8],
+        [2.5, 10],
+        [3.5, 12],
+        [2.5, 14],
+        [3.5, 16],
+      ],
+      [0, 0.5, 0.5, 0.5, 0],
+      p,
+    ),
+    pline(
+      [
+        [20.5, 8],
+        [21.5, 10],
+        [20.5, 12],
+        [21.5, 14],
+        [20.5, 16],
+      ],
+      [0, 0.5, 0.5, 0.5, 0],
+      p,
+    ),
+  ],
+  'ultrasonic-sensor': (p) => [
+    rect(2.5, 4.5, 19, 12, R(2, p, 6)),
+    round(7.5, 10.5, 3, p),
+    round(16.5, 10.5, 3, p),
+    path('M9.5 16.5L9.5 19.5'),
+    path('M14.5 16.5L14.5 19.5'),
+  ],
+  'infrared-sensor': (p) => [
+    path('M6.5 17c0-5.5 2.2-9 5.5-9s5.5 3.5 5.5 9'),
+    path('M10 8.5V17M14 8.5V17M7 13h10'),
+    rect(3, 17, 18, 3.5, R(1, p, 1.75)),
+    path('M19 9.5c-.3-2-1.6-3.6-3.5-4.5M21.5 8c-.7-2.6-2.7-4.6-5.5-5.5'),
+  ],
+  'accelerometer-chip': (p) => [
+    rect(4.5, 4.5, 15, 15, R(2, p, 7.5)),
+    path('M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2'),
+    path('M9 15V8M7.75 9.25L9 8l1.25 1.25'),
+    path('M9 15h7M14.75 13.75L16 15l-1.25 1.25'),
+  ],
+}
+
+export const poses: Record<string, PoseSpec> = {
+  'logic-probe': P(6, ['blink'], flicker([2, 3], [10.5, 13])),
+  'power-bank-board': P(3, ['flicker'], flicker(2, [14.5, 12.16])),
+  'screw-terminal': P(6, ['turn'], swing(2, [7.5, 7], 40), swing(3, [16.5, 7], 40)),
+  'barrel-jack': P(4, ['pop'], pop([1, 2], [12, 10.75], 0.15)),
+  'banana-plug': P(5, ['plug'], on(ALL, pulse(1, { t: 0, w: 0.3, x: -0.5 }), pulse(1, { t: 0.35, w: 0.6, x: 1 }))),
+  'alligator-clip': withStates(
+    P(
+      3,
+      ['swing', 'open'],
+      swing(0, [13, 12], 6),
+      on(0, [13, 12], ramp(2, { r: 10 })),
+      on(1, [13, 12], ramp(2, { r: -10 })),
+    ),
+    ['open'],
+  ),
+  'test-lead': P(5, ['swing'], swing([1, 3], [17.5, 15], 8)),
+  perfboard: P(4, ['flicker'], flicker(3, [13.75, 12])),
+  'seven-segment-display': P(4, ['stagger'], pop([1, 2, 3], [12, 12], 0.1)),
+  'lcd-module': P(3, ['flicker'], flicker(1, [12, 10.75])),
+  'oled-screen': P(4, ['flicker'], flicker(1, [12, 14])),
+  'dot-matrix': P(
+    5,
+    ['stagger'],
+    on([0, 1], pulse(1, { t: 0, w: 0.55, y: -0.9 })),
+    on([2, 3], pulse(1, { t: 0.4, w: 0.55, y: -0.9 })),
+  ),
+  solenoid: withStates(
+    P(
+      3,
+      ['pull', 'on'],
+      on(1, pulse(1, { t: 0, w: 0.3, x: 0.5 }), pulse(1, { t: 0.35, w: 0.6, x: -1.5 })),
+      on(1, ramp(2, { x: -1.5, y: 0 })),
+    ),
+    ['on'],
+  ),
+  'piezo-buzzer': P(5, ['rattle'], rattle([0, 1, 2, 3], [10, 12.5], 0.8)),
+  'electret-mic': P(4, ['pop'], pop(2, [12, 8], 0.2)),
+  'vibration-motor': P(4, ['rattle'], rattle([0, 1], [12, 12], 1)),
+  'ultrasonic-sensor': P(5, ['pop'], pop([1, 2], [12, 10.5], 0.06)),
+  'infrared-sensor': P(4, ['flicker'], flicker(3, [18.5, 6])),
+  'accelerometer-chip': P(4, ['rattle'], rattle(ALL, [12, 12], 0.8)),
+}

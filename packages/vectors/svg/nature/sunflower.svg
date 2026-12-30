@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="sway">
+  <path data-ox="12.38" data-oy="21.26" data-c1="1" data-k1="2" data-r1="4" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M10.70 6.01Q10.40 4.01 12.00 2.40Q13.60 4.01 13.30 6.01Q14.22 4.21 16.47 3.85Q16.82 6.10 15.40 7.53Q17.20 6.62 19.23 7.65Q18.19 9.68 16.20 10.00Q18.19 10.32 19.23 12.35Q17.20 13.38 15.40 12.47Q16.82 13.90 16.47 16.15Q14.22 15.79 13.30 13.99Q13.60 15.99 12.00 17.60Q10.40 15.99 10.70 13.99Q9.78 15.79 7.53 16.15Q7.18 13.90 8.60 12.47Q6.80 13.38 4.77 12.35Q5.81 10.32 7.80 10.00Q5.81 9.68 4.77 7.65Q6.80 6.62 8.60 7.53Q7.18 6.10 7.53 3.85Q9.78 4.21 10.70 6.01z" />
+  <circle data-ox="12.38" data-oy="21.26" data-c1="1" data-k1="2" data-r1="4" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" cx="12" cy="10" r="4" />
+  <path data-ox="12.38" data-oy="21.26" data-c1="1" data-k1="2" data-r1="4" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M10.20 6.50L15.50 11.80M8.50 8.20L13.80 13.50M8.50 11.80L13.80 6.50M10.20 13.50L15.50 8.20" />
+  <path data-ox="12.38" data-oy="21.26" data-c1="1" data-k1="2" data-r1="4" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M12 17.5L12 21.02" />
+  <path data-ox="12.38" data-oy="21.26" data-c1="1" data-k1="2" data-r1="4" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M12 21C12.5 18 15.5 16 20 16.5C19.5 20 16.5 22 12 21Z" />
+</svg>

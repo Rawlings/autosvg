@@ -37,7 +37,8 @@ const checkScript = (names: string[] | 'all'): string => `(async () => {
   const perf = await time('perf', () => c.perfAudit(known))
   const cov = await time('coverage', () => c.coverage(known))
   const rs = await time('recipes', () => c.recipeStatus(known))
-  const nearest = await time('nearest', () => c.nearest(known, 3))
+  // a mass run skips the look-alike search (the slowest check) and audits the whole set once at the end
+  const nearest = ${process.env['AUTOSVG_DRAW_QUICK'] ? '{}' : "await time('nearest', () => c.nearest(known, 3))"}
   return {
     ms,
     nearest,

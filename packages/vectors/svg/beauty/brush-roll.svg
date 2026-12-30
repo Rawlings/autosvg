@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="lift">
+  <rect x="2.5" y="11" width="19" height="10.5" rx="2" />
+  <path data-ox="12" data-oy="15" data-c1="1" data-k1="1" data-t1="0.3" data-w1="0.6" data-y1="0.8" d="M2.5 15L21.5 15" />
+  <path data-ox="12.03" data-oy="12" data-c1="1" data-k1="1" data-w1="0.7" data-y1="-0.8" d="M6.5 11V8M12 11V7M17.5 11V8M9.25 15V21.5M14.75 15V21.5" />
+  <path data-ox="12.03" data-oy="12" data-c1="1" data-k1="1" data-w1="0.7" data-y1="-0.8" d="M6.5 8C4 6.5 4.5 3.5 6.5 2.5C8.5 3.5 9 6.5 6.5 8ZM10.5 7V4C10.5 2.5 13.5 2.5 13.5 4V7ZM15.75 8V5L19.25 2.5V8Z" />
+</svg>

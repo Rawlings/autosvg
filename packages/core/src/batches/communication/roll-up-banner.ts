@@ -1,0 +1,136 @@
+// Written from compact specs (tools/src/lib/spec.ts). Plain TypeScript: edit it by hand if you need to.
+import { ALL, lift, P, type PoseSpec, pop, press, rattle, swing } from '../../poses/dsl.ts'
+import { dot, path, pline, poly, R, type Recipe, rect, round } from '../../recipe-kit.ts'
+
+export const categories: Record<string, string> = {
+  'roll-up-banner': 'communication',
+  'flag-banner': 'communication',
+  'hanging-sign': 'communication',
+  'blimp-banner': 'communication',
+  'sky-writer-plane': 'communication',
+  'air-dancer': 'communication',
+  'mascot-costume': 'communication',
+  'sample-tray': 'communication',
+  'coupon-scissors': 'communication',
+  'loyalty-stamp-card': 'communication',
+}
+
+export const recipes: Record<string, Recipe> = {
+  'roll-up-banner': (p) => [
+    rect(6.5, 2.5, 11, 16.5, R(1, p, 5.5)),
+    rect(4, 19, 16, 2.5, R(1, p, 1.25)),
+    path('M9.5 6.5L14.5 6.5'),
+    path('M9.5 10L14.5 10'),
+    rect(9.5, 13, 5, 3, R(0.5, p, 1.5)),
+  ],
+  'flag-banner': () => [
+    path('M8 3L8 21.5'),
+    path('M8 3C15.5 3 19.5 5.8 19.5 10.5S16 17 8 18.5'),
+    path('M5 21.5L11 21.5'),
+    path('M11.5 8L16 8'),
+    path('M11.5 12L15 12'),
+  ],
+  'hanging-sign': (p) => [
+    path('M3 2.5L3 21.5'),
+    path('M3 4.5L21 4.5'),
+    path('M9 4.5L9 10'),
+    path('M18.5 4.5L18.5 10'),
+    rect(7, 10, 13.5, 8.5, R(2, p, 4.25)),
+    path('M10.5 14.25L17 14.25'),
+  ],
+  'blimp-banner': (p) => [
+    path('M4.5 8c0-3 3.8-5 8.5-5s8.5 2 8.5 5-3.8 5-8.5 5-8.5-2-8.5-5z'),
+    path('M5.45 5.6L2.5 3.5v9l2.95-2.1'),
+    path('M10 12.8L8.5 16.5'),
+    path('M16 12.8L17.5 16.5'),
+    rect(7, 16.5, 12, 5, R(1, p, 2.5)),
+    path('M10 19L16 19'),
+  ],
+  'sky-writer-plane': (p) => [
+    poly(
+      [
+        [19.83, 3.76],
+        [21.24, 5.17],
+        [18.91, 7.51],
+        [19.9, 11.89],
+        [18.77, 13.02],
+        [16.79, 9.63],
+        [15.23, 11.18],
+        [15.44, 12.81],
+        [14.74, 13.52],
+        [13.54, 11.46],
+        [11.48, 10.26],
+        [12.19, 9.56],
+        [13.82, 9.77],
+        [15.37, 8.21],
+        [11.98, 6.23],
+        [13.11, 5.1],
+        [17.49, 6.09],
+      ],
+      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      p,
+    ),
+    path('M11.5 12.5C10 15 7.5 16.5 5.5 15.7S4.2 12.3 6 12.7S8 16 6.8 18S4.5 20.5 3 20.5'),
+  ],
+  'air-dancer': (p) => [
+    path('M9 17.5C7 13.5 9 11 9 7c0-2.8 1.4-4.5 3.5-4.5S16 4.2 16 7c0 4 2 6.5 0 10.5'),
+    path('M8.85 8.98C6.5 9.5 4.8 8 4 5'),
+    path('M16.4 10.3c2.5-.3 3.9 1 4.6 3.5'),
+    rect(7, 17.5, 11, 4, R(1.5, p, 2)),
+    dot(11.5, 6.5),
+    dot(13.5, 6.5),
+  ],
+  'mascot-costume': (p) => [
+    round(12, 9.5, 6.5, p),
+    path('M6.8 5.6C4.8 5 4.6 2.5 6.6 2.5S9.2 3.5 9.01 3.73M17.2 5.6C19.2 5 19.4 2.5 17.4 2.5S14.8 3.5 14.99 3.73'),
+    dot(9.5, 8.5),
+    dot(14.5, 8.5),
+    path('M9 11.5c1.6 2 4.4 2 6 0'),
+    path('M9 15.3C7.5 17 7 19 7 21.5M15 15.3c1.5 1.7 2 3.7 2 6.2'),
+  ],
+  'sample-tray': (p) => [
+    pline(
+      [
+        [2.5, 16],
+        [2.5, 19],
+        [21.5, 19],
+        [21.5, 16],
+      ],
+      [0, 1, 1, 0],
+      p,
+    ),
+    path('M4.5 11L8.5 11L7.8 19L5.2 19Z'),
+    path('M10 11L14 11L13.3 19L10.7 19Z'),
+    path('M15.5 11L19.5 11L18.8 19L16.2 19Z'),
+    path('M12 11L13.5 5.5'),
+  ],
+  'coupon-scissors': (p) => [
+    path('M4 5.5L4 3L7 3M10.5 3L13.5 3M17 3L20 3L20 5.5M20 8.5L20 11L17 11M13.5 11L10.5 11M7 11L4 11L4 8.5'),
+    path('M9.5 7L14.5 7'),
+    round(5, 15, 2, p),
+    round(5, 19.5, 2, p),
+    path('M6.8 16L15 19.8M6.8 18.1L15 14.3'),
+    path('M16.5 17L18 17M20 17L21.5 17'),
+  ],
+  'loyalty-stamp-card': (p) => [
+    rect(2.5, 4.5, 19, 15, R(2.5, p, 7.5)),
+    path('M5.5 9.5L6.8 10.8L9 8.4M10.5 9.5L11.8 10.8L14 8.4'),
+    round(17, 9.5, 1.5, p),
+    round(7, 15, 1.5, p),
+    round(12, 15, 1.5, p),
+    round(17, 15, 1.5, p),
+  ],
+}
+
+export const poses: Record<string, PoseSpec> = {
+  'roll-up-banner': P(5, ['press'], press([0, 2, 3, 4], [12, 19], 0.8)),
+  'flag-banner': P(5, ['swing'], swing([1, 3, 4], [8, 10], 6)),
+  'hanging-sign': P(6, ['swing'], swing([2, 3, 4, 5], [13.75, 4.5], 5)),
+  'blimp-banner': P(6, ['lift'], lift(ALL, [12, 12.25], 1)),
+  'sky-writer-plane': P(2, ['lift'], lift(0, [16.38, 8.62], 1)),
+  'air-dancer': P(6, ['swing'], swing([0, 1, 2, 4, 5], [12.5, 17.5], 6)),
+  'mascot-costume': P(6, ['rattle'], rattle(ALL, [12, 21.5], 0.8)),
+  'sample-tray': P(5, ['rattle'], rattle([1, 2, 3], [12, 19], 0.8)),
+  'coupon-scissors': P(6, ['press'], press([2, 3, 4], [9, 17.25], 0.8)),
+  'loyalty-stamp-card': P(6, ['pop'], pop(2, [17.2, 9.5], 0.3)),
+}

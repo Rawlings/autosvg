@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="twinkle">
+  <path data-ox="12" data-oy="13" data-c1="1" data-k1="1" data-w1="0.6" data-s1="0.1" data-c2="1" data-k2="2" data-t2="0.2" data-w2="0.8" data-r2="4" d="M12 8Q12.7 12.3 17 13Q12.7 13.7 12 18Q11.3 13.7 7 13Q11.3 12.3 12 8Z" />
+  <circle cx="6" cy="7" r="1.5" />
+  <circle cx="17.5" cy="8" r="1" />
+  <circle cx="17" cy="19" r="1.5" />
+  <circle cx="6.5" cy="18.5" r="1" />
+  <circle cx="12" cy="4" r="0.5" />
+  <circle cx="21" cy="13.5" r="0.5" />
+  <circle cx="3" cy="12.5" r="0.5" />
+</svg>

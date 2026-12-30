@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="tip">
+  <path data-ox="18" data-oy="21" data-c1="1" data-k1="2" data-r1="7" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M6 9.8A1 1 0 0 1 6.17 9.25L8.7 5.45A1 1 0 0 1 9.54 5L14.46 5A1 1 0 0 1 15.3 5.45L17.83 9.25A1 1 0 0 1 18 9.8L18 20A1 1 0 0 1 17 21L7 21A1 1 0 0 1 6 20Z" />
+  <path data-ox="18" data-oy="21" data-c1="1" data-k1="2" data-r1="7" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M9 5.12L9 3L15 3L15 5.12" />
+  <path data-ox="18" data-oy="21" data-c1="1" data-k1="2" data-r1="7" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M6 9.5L18 9.5" />
+  <path data-ox="18" data-oy="21" data-c1="1" data-k1="2" data-r1="7" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M9.5 17.5C9.5 16 10.5 15.5 11.5 15.5C11 14.5 11.5 13.3 13 13C12.7 14 13.5 14.5 14 15C14.8 15.7 15 16.7 14.5 17.5Z" />
+</svg>
