@@ -50,19 +50,25 @@ const checkScript = (names: string[] | 'all'): string => `(async () => {
 })()`
 
 /**
- * `sheet` and `motion` are for people. `compact` is what a model needs to judge its own work, in few tokens: large, 24 and
- * 16 px, one moving frame and each state. `blind` numbers the vectors and names none, for a judge who must guess.
+ * `sheet` and `motion` are for people. `compact` is what a model judges its own work by: a row of good vectors of the set
+ * to match, then each new one large, at 24 and 16 px, in one moving frame and in each state. `blind` numbers the vectors and names none, for a judge who must guess.
  */
-export type DrawMode = 'sheet' | 'motion' | 'compact' | 'blind'
+export type DrawMode = 'sheet' | 'motion' | 'compact' | 'blind' | 'refs'
 const LAYOUT: Record<DrawMode, { columns: number; width: number; scale: number }> = {
   sheet: { columns: 5, width: 1200, scale: 2 },
   motion: { columns: 2, width: 900, scale: 2 },
-  compact: { columns: 5, width: 1100, scale: 1 },
+  compact: { columns: 5, width: 1000, scale: 1.25 },
   blind: { columns: 5, width: 900, scale: 1 },
+  refs: { columns: 6, width: 800, scale: 1 },
 }
 
 /** Replace the page with a grid of vectors. Returns once they are drawn. */
-const drawScript = (names: string[], mode: DrawMode, nearest: Report['nearest']): string => `(async () => {
+const drawScript = (
+  names: string[],
+  mode: DrawMode,
+  nearest: Report['nearest'],
+  beside: string[],
+): string => `(async () => {
   const nearest = ${JSON.stringify(nearest)}
   const c = window.autosvg
   const names = ${JSON.stringify(names)}
@@ -72,12 +78,15 @@ const drawScript = (names: string[], mode: DrawMode, nearest: Report['nearest'])
     const pose = c.poses[name]
     const states = pose?.states ?? []
     const small = (vars, state, label) => '<figure>' + glyph(name, vars, state) + '<small>' + label + '</small></figure>'
+    if (mode === 'refs') {
+      return '<div class="cell">' + glyph(name, '--autosvg-size:96px') + '<div class="row">' + glyph(name, '--autosvg-size:24px') + '</div><b>' + name + '</b></div>'
+    }
     if (mode === 'blind') {
       return '<div class="cell"><b>' + (index + 1) + '</b><div class="row">' + [64, 24, 16].map((px) => glyph(name, '--autosvg-size:' + px + 'px')).join('') + '</div></div>'
     }
     if (mode === 'compact') {
       const frames = [small('--autosvg-size:24px', '', '24'), small('--autosvg-size:16px', '', '16'), small('--autosvg-size:40px;--autosvg-motion:0.3', '', 'moving'), ...states.map((s) => small('--autosvg-size:40px', s, s))]
-      return '<div class="cell">' + glyph(name, '--autosvg-size:88px') + '<div class="row">' + frames.join('') + '</div><b>' + name + '</b></div>'
+      return '<div class="cell">' + glyph(name, '--autosvg-size:104px') + '<div class="row">' + frames.join('') + '</div><b>' + name + '</b></div>'
     }
     if (mode === 'sheet') {
       const sizes = [16, 24, 48].map((px) => glyph(name, '--autosvg-size:' + px + 'px')).join('')
@@ -88,11 +97,12 @@ const drawScript = (names: string[], mode: DrawMode, nearest: Report['nearest'])
     const stops = states.length ? ['', ...states].map((s) => '<figure>' + glyph(name, '--autosvg-size:56px', s) + '<small>' + (s || 'normal') + '</small></figure>').join('') : ''
     return '<div class="strip"><b>' + name + ' <small>' + (pose?.labels?.[0] ?? '') + '</small></b><div class="row">' + motion + '</div>' + (stops ? '<div class="row">' + stops + '</div>' : '') + '</div>'
   })
-  document.body.innerHTML = '<style>html,body{background:#fff;color:#111;margin:0;font:12px system-ui}' +
+  const references = mode === 'compact' ? '<div class="refs"><small>from the set, to match:</small>' + ${JSON.stringify(beside)}.map((name) => glyph(name, '--autosvg-size:56px')).join('') + '</div>' : ''
+  document.body.innerHTML = '<style>.refs{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 14px 0}html,body{background:#fff;color:#111;margin:0;font:12px system-ui}' +
     '.grid{display:grid;grid-template-columns:repeat(${LAYOUT[mode].columns},1fr);gap:10px;padding:14px}' +
     '.cell,.strip{border:1px solid #ddd;border-radius:8px;padding:10px}.cell{text-align:center}' +
     '.row{display:flex;gap:12px;align-items:center;justify-content:' + (mode === 'motion' ? 'flex-start' : 'center') + ';margin:6px 0}' +
-    'figure{margin:0;text-align:center}small{color:#777;font-weight:400}</style><div class="grid">' + cells.join('') + '</div>'
+    'figure{margin:0;text-align:center}small{color:#777;font-weight:400}</style>' + references + '<div class="grid">' + cells.join('') + '</div>'
   await new Promise((resolve) => setTimeout(resolve, 300))
 })()`
 
@@ -189,8 +199,9 @@ export class Bench {
   }
 
   /** The vectors drawn on a page of their own, as a PNG. */
-  async draw(names: string[], mode: DrawMode, nearest: Report['nearest']): Promise<Buffer> {
-    await this.#browser.page.evaluate(drawScript(names, mode, nearest))
+  /** `beside`: vectors of the set shown above the new ones in `compact`, to compare with. */
+  async draw(names: string[], mode: DrawMode, nearest: Report['nearest'], beside: string[] = []): Promise<Buffer> {
+    await this.#browser.page.evaluate(drawScript(names, mode, nearest, beside))
     return this.#browser.page.screenshot(LAYOUT[mode].width, LAYOUT[mode].scale)
   }
 

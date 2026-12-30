@@ -1,7 +1,8 @@
 ---
 name: icon-judge
-description: Blind check after icon-drawer. Guesses what each numbered icon is from .cache/draw/blind.png, without knowing the names. Give it that file's absolute path and nothing else.
+description: Blind check after icon-drawer. Guesses what each numbered icon is from a batch's blind.png, without knowing the names. Give it that file's absolute path and nothing else.
 tools: Read
+effort: low
 omitClaudeMd: true
 ---
 

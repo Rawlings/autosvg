@@ -1,16 +1,19 @@
 // One call from compact specs to checked vectors. The first call draws a batch; later calls send only the icons that
-// change. The specs of the batch being worked on are kept in .cache/draw/, the batch file is written from all of them.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+// change. Each batch keeps its specs and pictures in a folder of its own, .cache/draw/<first name>/, so several agents can
+// draw at once; the batch file is written from all the specs.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { listVectorFiles } from '@autosvg/vectors/disk'
 import { root } from '../paths.ts'
 import { type Bench, missing, type Report } from './bench.ts'
-import { batchPath, biome, categorise, projectCheck, seed } from './run.ts'
+import { ANCHORS, relatives, shapesOf } from './references.ts'
+import { batchPath, biome, categorise, projectCheck, type SeedResult, seed } from './run.ts'
 import { batchSource, blocks, type Compiled, compile } from './spec.ts'
 
 const cache = fileURLToPath(new URL('.cache/draw/', root))
-const draftFile = `${cache}draft.json`
+const folderOf = (id: string): string => `${cache}${id}/`
+const draftFile = (id: string): string => `${folderOf(id)}draft.json`
 const MARKER = '// Written from compact specs'
 /** Below this difference a vector is a near copy of another one (see bench.ts). */
 const LOOKALIKE = 0.08
@@ -19,6 +22,8 @@ const LOOKALIKE = 0.08
 const PER_FILE = 25
 
 interface Draft {
+  /** the folder under .cache/draw/ this batch keeps its specs and pictures in */
+  id: string
   /** the batch files this draft was written to */
   files: string[]
   icons: Record<string, string>
@@ -33,15 +38,22 @@ export interface Drawn {
 /** The saved drawing of a name, if there is one, in whatever category. */
 const svgFile = (name: string): string | undefined => listVectorFiles().find((f) => f.name === name)?.path
 
-/** The batch being worked on, if this call is about one of its icons and its files are still the ones written here. */
-function openDraft(names: string[]): Draft {
-  const fresh: Draft = { files: [], icons: {} }
-  if (!existsSync(draftFile)) return fresh
-  const draft = JSON.parse(readFileSync(draftFile, 'utf8')) as Draft
-  if (!names.some((name) => name in draft.icons)) return fresh
+/** A batch's draft, if its files are still the ones written here. */
+function readDraft(id: string): Draft | undefined {
+  if (!existsSync(draftFile(id))) return undefined
+  const draft = JSON.parse(readFileSync(draftFile(id), 'utf8')) as Draft
   const sources = (draft.files ?? []).map((file) => (existsSync(file) ? readFileSync(file, 'utf8') : ''))
   const ours = sources.length > 0 && sources.every((source) => source.startsWith(MARKER))
-  return ours && Object.keys(draft.icons).every((name) => sources.join('').includes(name)) ? draft : fresh
+  return ours && Object.keys(draft.icons).every((name) => sources.join('').includes(name)) ? draft : undefined
+}
+
+/** The batch this call is about (one of its icons is named), or a new one. */
+function openDraft(names: string[]): Draft {
+  for (const id of existsSync(cache) ? readdirSync(cache) : []) {
+    const draft = readDraft(id)
+    if (draft && names.some((name) => name in draft.icons)) return draft
+  }
+  return { id: names[0] ?? 'batch', files: [], icons: {} }
 }
 
 /** One batch file per category (and per 25 icons of it), in the order the icons came. */
@@ -78,10 +90,74 @@ function faults(report: Report, names: string[], compiled: Compiled[]): Map<stri
   return out
 }
 
+/** The browser checks of the icons sent, and the pictures: what was found, and the image to return. */
+async function checkAndShow(
+  sent: string[],
+  draft: Draft,
+  compiled: Compiled[],
+  seeded: SeedResult,
+  bench: () => Promise<Bench>,
+): Promise<{ lines: string[]; image: Buffer | null }> {
+  const lines: string[] = []
+  let image: Buffer | null = null
+  const b = await bench()
+  await b.reload()
+  const report = await b.check(sent)
+  const found = faults(report, sent, compiled)
+  const good: string[] = []
+  for (const name of sent) {
+    const own = [
+      ...seeded.findings.filter((f) => f.name === name).map((f) => `${f.level} ${f.rule}: ${f.message}`),
+      ...(found.get(name) ?? []),
+    ]
+    if (own.length === 0) good.push(name)
+    else lines.push(`✗ ${name}`, ...[...new Set(own)].map((line) => `    ${line}`))
+  }
+  if (good.length) lines.push(`✓ ${good.join(', ')}`)
+  lines.push(...report.perf.flagged.map((flag) => `✗ perf: ${flag}`))
+  const shown = sent.filter((name) => !missing(report, name))
+  const beside = [...ANCHORS, ...relatives(compiled)]
+  if (shown.length) image = await b.draw(shown, 'compact', report.nearest, beside)
+
+  // the whole batch with its names, for a critic
+  writeFileSync(
+    `${folderOf(draft.id)}review.png`,
+    await b.draw(Object.keys(draft.icons), 'compact', report.nearest, beside),
+  )
+
+  // for a judge who must not know the names: every icon of the batch, numbered, in a random order
+  const all = Object.keys(draft.icons).sort(() => Math.random() - 0.5)
+  writeFileSync(`${folderOf(draft.id)}blind.png`, await b.draw(all, 'blind', {}))
+  writeFileSync(
+    `${folderOf(draft.id)}blind-key.json`,
+    JSON.stringify(Object.fromEntries(all.map((name, i) => [i + 1, name]))),
+  )
+  return { lines, image }
+}
+
+/** A call with names and no shapes yet: show what to match before anything is drawn. */
+async function lookFirst(heads: string[], bench: () => Promise<Bench>): Promise<Drawn> {
+  const wanted = heads.map((head) => {
+    const [, name = '', category = ''] = /^=\s*([a-z0-9-]+)\s*([a-z-]*)/.exec(head) ?? []
+    return { name, category }
+  })
+  const names = [...ANCHORS, ...relatives(wanted)]
+  const b = await bench()
+  await b.reload()
+  const lines = names.map((name) => `${name}: ${shapesOf(name)}`)
+  return {
+    text: ['Approved icons of the set. Match how they are built:', ...lines].join('\n'),
+    image: await b.draw(names, 'refs', {}),
+  }
+}
+
 export async function draw(spec: string, bench: () => Promise<Bench>): Promise<Drawn> {
   const started = Date.now()
   mkdirSync(cache, { recursive: true })
   const { icons, drop, stray } = blocks(spec)
+  const blockList = [...icons.values()]
+  if (blockList.length && !drop.length && blockList.every((block) => !block.includes('\n')))
+    return lookFirst(blockList, bench)
   const draft = openDraft([...icons.keys(), ...drop])
   const lines: string[] = stray.map((line) => `✗ before the first "= name category" line: ${line}`)
 
@@ -114,7 +190,8 @@ export async function draw(spec: string, bench: () => Promise<Bench>): Promise<D
   // a file the icons have moved out of (dropped, or another category) goes
   for (const old of draft.files) if (!files.has(old)) rmSync(old, { force: true })
   draft.files = [...files.keys()]
-  writeFileSync(draftFile, JSON.stringify(draft))
+  mkdirSync(folderOf(draft.id), { recursive: true })
+  writeFileSync(draftFile(draft.id), JSON.stringify(draft))
   if (compiled.length === 0) return { text: lines.join('\n') || 'nothing to draw', image: null }
   // an icon that moved category takes its drawing with it: seed writes it in the new folder
   for (const icon of compiled) {
@@ -132,37 +209,17 @@ export async function draw(spec: string, bench: () => Promise<Bench>): Promise<D
   if (typeof seeded === 'string') return { text: [...lines, seeded].join('\n'), image: null }
   lines.push(...seeded.problems.map((problem) => `✗ ${problem}`))
 
-  let image: Buffer | null = null
-  if (sent.length) {
-    const b = await bench()
-    await b.reload()
-    const report = await b.check(sent)
-    const found = faults(report, sent, compiled)
-    const good: string[] = []
-    for (const name of sent) {
-      const own = [
-        ...seeded.findings.filter((f) => f.name === name).map((f) => `${f.level} ${f.rule}: ${f.message}`),
-        ...(found.get(name) ?? []),
-      ]
-      if (own.length === 0) good.push(name)
-      else lines.push(`✗ ${name}`, ...[...new Set(own)].map((line) => `    ${line}`))
-    }
-    if (good.length) lines.push(`✓ ${good.join(', ')}`)
-    lines.push(...report.perf.flagged.map((flag) => `✗ perf: ${flag}`))
-    const shown = sent.filter((name) => !missing(report, name))
-    if (shown.length) image = await b.draw(shown, 'compact', report.nearest)
-
-    // for a judge who must not know the names: every icon of the batch, numbered, in a random order
-    const all = Object.keys(draft.icons).sort(() => Math.random() - 0.5)
-    writeFileSync(`${cache}blind.png`, await b.draw(all, 'blind', {}))
-    writeFileSync(`${cache}blind-key.json`, JSON.stringify(Object.fromEntries(all.map((name, i) => [i + 1, name]))))
-  }
+  const look = () => checkAndShow(sent, draft, compiled, seeded, bench)
+  const shownResult = sent.length ? await look().catch(look) : { lines: [], image: null }
+  lines.push(...shownResult.lines)
+  const image = shownResult.image
 
   const checked = await projectCheck(
     draft.files,
     compiled.map((icon) => icon.name),
   )
   if (!checked.startsWith('✓')) lines.push(checked)
+  if (sent.length) lines.push(`review.png, blind.png and blind-key.json are in ${folderOf(draft.id)}`)
   lines.push(`${compiled.length} icons, ${((Date.now() - started) / 1000).toFixed(1)} s`)
   return { text: lines.join('\n'), image }
 }

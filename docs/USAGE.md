@@ -30,6 +30,25 @@ A pnpm workspace in TypeScript (strict), formatted and linted with Biome. Rules 
 | `pnpm scale` | builds the app against 100,000 synthetic icons and measures it |
 | `pnpm check` | lint, typecheck, `seed:check` and `set:check`: what to run before a commit |
 
+## Drawing new vectors
+
+The agents and their steps are in the [vector-craft skill](../.claude/skills/vector-craft/SKILL.md). By hand, write a spec file and run it:
+
+```text
+= stool home
+rect 5 4.5 14 3.5
+line 7.5,8 6,19.5
+line 16.5,8 18,19.5
+motion wobble
+rattle all @bottom .8
+```
+
+```bash
+pnpm draw stool.txt
+```
+
+It writes the batch file and the SVG, runs the checks and leaves a picture in `.cache/draw/sheet.png`. The format is described at the top of [`tools/src/lib/spec.ts`](../tools/src/lib/spec.ts).
+
 ## Layout
 
 ```

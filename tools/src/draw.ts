@@ -1,5 +1,6 @@
 // `pnpm draw <spec file>`: the same as the vectors_draw MCP tool, for use without the server. The format is at the top of
-// lib/spec.ts. The image lands in .cache/draw/sheet.png.
+// lib/spec.ts. The image lands in .cache/draw/sheet.png
+// (the pictures for reviewers in the batch's own folder under .cache/draw/).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -59,6 +59,7 @@ Counts are not written here; the Library page shows them.
 
 ## Adding a vector
 
+Ask an agent for them: the [vector-craft skill](.claude/skills/vector-craft/SKILL.md) draws and reviews them in batches.
 Follow [NAMING.md](NAMING.md). In short: pick the category by what the thing **is** (a bell is *status*, not
 *shopping*), put its batch in `packages/core/src/batches/<category>/`, and let `pnpm seed` file the drawing. Do not add a
 category for one or two vectors; do split one before it passes 2,000.

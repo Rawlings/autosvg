@@ -56,7 +56,10 @@ Duplicates are the main risk at scale: two agents drawing "sofa" and "couch". Ch
 1. **Names first.** Write the list of names (with category and tags) for the whole run before anything is drawn. Remove
    duplicates and synonyms against each other and against the set (`vectors_find`, or `ls packages/vectors/svg/*/`).
 2. **One category per agent at a time**, in slices of at most 25 names. No two writers share a folder.
-3. Each agent draws only the names it was given, applies them (the checks run on just those), and looks at the sheet.
+3. Each agent draws only the names it was given: the `icon-drawer` agent, at most 10 names at a time, then the two
+   reviewers and, for what they reject, `icon-fixer` (the steps are in the
+   [vector-craft skill](.claude/skills/vector-craft/SKILL.md)). Drawers may run side by side: each batch keeps its own
+   working folder.
 4. `pnpm check` and a commit per category, not per vector.
 
-A vector that fails after 4 rounds is dropped from the list with a note. Do not ship a shape you would not use.
+A vector that still fails after the fix round is dropped from the list with a note. Do not ship a shape you would not use.

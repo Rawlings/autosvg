@@ -129,3 +129,11 @@ Each entry says what was seen. No evidence, no lesson (see AGENTS.md).
 - Coverage counts arcs next to straight edges as corners that must follow the radius setting. A jigsaw piece's knobs are lobes, so `puzzle` is listed in `EXEMPT` (like cloud and link) instead of faking a radius.
 - Tooling slip: removing recipes from a batch with a regex that ran to the next `\n  ],` ate the recipe after it (suitcase), and `verify-vectors` then reported "3 rounded corners ignore the radius setting" for a file with no recipe. If coverage complains about a vector you did not touch, check that its recipe is still in the batch. Also: Biome rewrites `list(\`...\`)` onto several lines, so a script that edits `categories.ts` must not assume the backtick follows `list(`; check where each name landed (sim-card went into connectivity).
 - Motion is weak on `tripod` (legs fan 4 degrees) and `sink` (the drop moves 2.5 px); lint passes, the filmstrip shows it barely. Not fixed.
+
+### Drawing new icons: cheap agents, references, a critic (promoted to SKILL.md)
+- Same 10 concepts, one judge, one run each (differences of one icon are noise). Old way (one general agent reading skill and lessons): $0.50. Lean drawer with one tool: $0.13 but lost the blind comparison 1 to 8. With references from the set, a critic and high effort: won 6 to 3, $0.98. Medium effort: 4 to 5, $0.29. Medium draft plus high-effort fixes of rejects only: 5 to 4, $0.37. The last is the default.
+- Cost is mostly output and new context, not re-reading: images at 8k tokens each and high effort were the two big items.
+- A blind name check passes drawings that look poor: it named all 10 of a set whose drafts the critic mostly rejected. Use both.
+- An edited agent file is not used by a launch made right after the edit; check the `effort` in the transcript before trusting a measurement.
+- A single run of each way proves little: the old way alone ranged from 0.79 M to 1.31 M tokens.
+

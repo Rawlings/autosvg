@@ -14,6 +14,7 @@ pnpm quick a b          # recipe geometry check from the numbers, no browser (se
 pnpm geom "pp.transform(kit.rect(4,10,16,4,2),{rotate:[-45]})"   # rotate/union/subtract shapes, prints paste-ready paths
 pnpm verify-vectors a b --sheet --motion   # check and draw vectors in headless Chrome (~5 s); then look at .cache/vectors/*.png
 pnpm set:check          # names, folders and batch layout (NAMING.md)
+pnpm draw spec.txt      # new icons from the compact format, without the MCP server
 pnpm scale              # build against 100,000 synthetic icons and measure the site; run after touching the loader or the grid
 pnpm check              # Biome, tsc in every package, seed:check and set:check: must pass before a commit
 ```
@@ -53,15 +54,17 @@ Packages (each depends only on the ones above it): `packages/vectors`, `packages
 | `packages/checks/src/measure/`                                                    | Raster measurement: narrow gaps, extent, ink.                                                                                                                                                                                                                                                       |
 | `packages/checks/src/lint.ts`, `packages/core/src/spec.ts`, `packages/checks/src/style.ts` | Rule checks, tokens, and the style currently being previewed.                                                                                                                                                                                                                              |
 | `.claude/skills/vector-craft/`                                                      | **The workflow skill. Use it for any icon task.**                                                                                                                                                                                                                                                   |
-| `.claude/agents/icon-drawer.md`, `icon-judge.md`                                    | The two lean agents for new icons: one draws with a single tool, one guesses them without names.                                                                                                                                                                                                    |
+| `.claude/agents/icon-*.md` | The agents for new icons: `icon-drawer` (medium effort, one tool), `icon-judge` (names them blind), `icon-critic` (compares them with the set), `icon-fixer` (high effort, rejects only). |
+| `tools/src/lib/spec.ts`, `draw.ts`, `references.ts` | The compact icon format and its mechanical repairs; the one-call draw step; which icons of the set a new one is shown to match. |
 | `.claude/skills/vector-craft/references/lessons.md`                                 | What has worked and failed. Read when the skill page is not enough.                                                                                                                                                                                                                                 |
 
 ## How to work
 
-For any task about icons, the set, or the icon tooling, **use the `vector-craft` skill** and follow it. New icons: it checks the concept, hands drawing to `icon-drawer` and a blind check to `icon-judge`. Changing icons or tooling: read the lessons, then work by hand. Done means the checks pass **and** someone looked at the small render and it is good.
+For any task about icons, the set, or the icon tooling, **use the `vector-craft` skill** and follow it. New icons: it checks the concept, hands drawing to `icon-drawer`, has `icon-judge` and `icon-critic` review, and `icon-fixer` redraw what they reject. Do not raise the drawer's effort: it costs about three times as much. Changing icons or tooling: read the lessons, then work by hand. Done means the checks pass **and** someone looked at the small render and it is good.
 
 ## Rules that always apply
 
+- New icons go through the agents above, not the Studio page. For changing an existing icon by eye:
 - **Work in the Studio page** (its inspector also shows the icon in each of its states) (`/studio/<vector>`, the one with the grid and keylines): load the icon, draw with `setSVG`/`append`/`patch` using `geo` and `pp`, look at the canvas, then `await autosvg.save()`. The app has no Save button and no style dropdown on purpose; don't add UI the user has to guess the purpose of. UI direction (user-set): spacious, less is more, no generic AI look; one neutral palette, status colour only where something needs attention. Don't create side views, full-screen overlays or contact sheets that cover it, and don't change icons by regenerating files from a script. The user is watching that page.
 - Never run `node tools/src/legacy/build-vectors.ts --force`; it discards canvas edits.
 - **Names and places follow [NAMING.md](NAMING.md).** A vector's folder is its category; a state is never a vector. `pnpm check` fails otherwise.

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Rawlings/autosvg/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/Rawlings/autosvg/deploy.yml?branch=main&style=flat-square&label=deploy&labelColor=0a0a0a&color=525252"></a>
-  <img alt="303 vectors" src="https://img.shields.io/badge/vectors-303-525252?style=flat-square&labelColor=0a0a0a">
+  <img alt="313 vectors" src="https://img.shields.io/badge/vectors-313-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="28 categories" src="https://img.shields.io/badge/categories-28-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="Agent ready" src="https://img.shields.io/badge/agent--ready-MCP%20%2B%20JS%20API-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="Motion in pure CSS" src="https://img.shields.io/badge/motion-pure%20CSS-525252?style=flat-square&labelColor=0a0a0a">
@@ -47,7 +47,7 @@ Humans get the same tools in the browser. Agents get them as an [MCP server](too
 
 ## What you get
 
-**303 vectors in 28 categories.** Interface, devices, shopping, home, nature, tools, play: a set that is already organised the way a shop catalogue is, with room to grow. [See the map.](STRUCTURE.md)
+**313 vectors in 28 categories.** Interface, devices, shopping, home, nature, tools, play: a set that is already organised the way a shop catalogue is, with room to grow. [See the map.](STRUCTURE.md)
 
 **Vectors that move, with no animation code.** Every vector carries its own choreography. Bells ring, lids hinge, a microphone mutes, a cloud uploads then finishes. It is all driven by two CSS numbers, so a hover, a scroll or a click is the whole integration. About 150 more names are simply the same vector in a state.
 
@@ -71,6 +71,16 @@ pnpm dev
 ```
 
 Four pages: **Library** to browse and play with every vector, **Studio** to draw on the canvas with keylines and live checks, **Showcase** for the 3D and the styles, **Quality** for the whole-set audit.
+
+## Make new vectors
+
+Open the repo in Claude Code and ask for the names you want, for example "add icons for guitar, submarine and mitten". The [vector-craft skill](.claude/skills/vector-craft/SKILL.md) takes it from there:
+
+1. **Draw.** A small agent writes a few lines per icon. The tool fills in the code, repairs the mechanical faults (centring, grid, open paths) and shows it beside relatives from the set.
+2. **Review.** One agent names each icon without being told what it is; another compares them with the set.
+3. **Fix.** Only the rejected ones are redrawn, with more effort.
+
+Ten icons took about 3 minutes and $0.37 at API list prices in one test run; yours will vary. Expect some to need a human eye: check them at 16 px before you keep them.
 
 ## Use a vector
 
