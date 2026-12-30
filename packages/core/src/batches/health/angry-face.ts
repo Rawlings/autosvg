@@ -8,11 +8,9 @@ export const categories: Record<string, string> = {
   'mended-heart': 'health',
   'cupped-heart': 'health',
   'green-ribbon': 'health',
-  'anchor-grounding': 'health',
   'emotion-wheel': 'health',
   'safety-plan-card': 'health',
   'feelings-chart': 'health',
-  'affirmation-cards': 'health',
 }
 
 export const recipes: Record<string, Recipe> = {
@@ -44,13 +42,6 @@ export const recipes: Record<string, Recipe> = {
   'green-ribbon': () => [
     path('M7 20.5l8.5-12.2c.8-1.2 1-2 .8-2.8C16 4 14.3 3 12 3s-4 1-4.3 2.5c-.2.8 0 1.6.8 2.8L17 20.5'),
   ],
-  'anchor-grounding': (p) => [
-    round(12, 4.5, 2, p),
-    path('M12 6.5L12 17.5'),
-    path('M8.5 9.5L15.5 9.5'),
-    path('M5 11.5C5.5 15.3 8.3 17.5 12 17.5S18.5 15.3 19 11.5'),
-    path('M4 21L20 21'),
-  ],
   'emotion-wheel': (p) => [
     round(12, 12, 9.5, p),
     round(12, 12, 4.5, p),
@@ -72,11 +63,6 @@ export const recipes: Record<string, Recipe> = {
       'M5.6 6.2L6.1 6.2ZM8.6 6.2L9.1 6.2ZM5.5 8.7C6.5 9.7 8.1 9.7 9.1 8.7M15 6.2L15.5 6.2ZM18 6.2L18.5 6.2ZM15 9.3C16 8.3 17.6 8.3 18.6 9.3M5.6 15L6.1 15ZM8.6 15L9.1 15ZM5.8 17.8L8.8 17.8M15 15L15.5 15ZM18 15L18.5 15ZM15 18C16 17.3 17.6 17.3 18.6 18',
     ),
   ],
-  'affirmation-cards': (p) => [
-    rect(7, 7, 13, 14, R(2, p, 6.5)),
-    path('M4 17V5a2 2 0 0 1 2-2h10'),
-    path('M13.5 17.5s-3.5-2-3.5-4.3a1.8 1.8 0 0 1 3.5-.7 1.8 1.8 0 0 1 3.5.7c0 2.3-3.5 4.3-3.5 4.3z'),
-  ],
 }
 
 export const poses: Record<string, PoseSpec> = {
@@ -90,9 +76,7 @@ export const poses: Record<string, PoseSpec> = {
   'mended-heart': P(5, ['beat'], pop(ALL, [12, 12.12], 0.08)),
   'cupped-heart': P(3, ['lift'], lift(0, [12, 11.5], 1)),
   'green-ribbon': P(1, ['sway'], swing(ALL, [12, 3], 6)),
-  'anchor-grounding': P(5, ['drop'], lift([0, 1, 2, 3], [12, 17.5], 1)),
   'emotion-wheel': P(6, ['spin'], swing(ALL, [12, 12], 30)),
   'safety-plan-card': P(3, ['lift'], lift(ALL, [12, 21], 1)),
   'feelings-chart': P(4, ['pop'], pop(ALL, [12, 12], 0.06)),
-  'affirmation-cards': P(3, ['deal'], lift([0, 2], [13.5, 21], 1)),
 }

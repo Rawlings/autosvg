@@ -12,7 +12,6 @@ export const categories: Record<string, string> = {
   'source-map': 'code',
   'dependency-graph': 'code',
   'null-symbol': 'code',
-  'sandbox-pit': 'code',
 }
 
 export const recipes: Record<string, Recipe> = {
@@ -148,25 +147,6 @@ export const recipes: Record<string, Recipe> = {
     path('M15.8 11L11.2 16'),
   ],
   'null-symbol': (p) => [round(12, 12, 7, p), path('M4 20L20 4')],
-  'sandbox-pit': (p) => [
-    path(
-      'M3 7.5v-2C3 4.1 4.1 3 5.5 3h2M10.5 3h3M16.5 3h2C19.9 3 21 4.1 21 5.5v2M21 10.5v3M21 16.5v2c0 1.4-1.1 2.5-2.5 2.5h-2M13.5 21h-3M7.5 21h-2C4.1 21 3 19.9 3 18.5v-2M3 13.5v-3',
-    ),
-    poly(
-      [
-        [12, 7],
-        [16.5, 9.5],
-        [16.5, 14.5],
-        [12, 17],
-        [7.5, 14.5],
-        [7.5, 9.5],
-      ],
-      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-      p,
-    ),
-    path('M7.5 9.5L12 12L16.5 9.5'),
-    path('M12 12L12 17'),
-  ],
 }
 
 export const poses: Record<string, PoseSpec> = {
@@ -179,5 +159,4 @@ export const poses: Record<string, PoseSpec> = {
   'source-map': P(3, ['bounce'], lift(ALL, [12, 21.5], 1)),
   'dependency-graph': P(6, ['pop'], pop(ALL, [12, 12], 0.06)),
   'null-symbol': P(2, ['swing'], swing(1, [12, 12], 15)),
-  'sandbox-pit': P(4, ['lift'], lift([1, 2, 3], [12, 12.03], 0.9)),
 }

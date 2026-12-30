@@ -1,10 +1,9 @@
 // Written from compact specs (tools/src/lib/spec.ts). Plain TypeScript: edit it by hand if you need to.
-import { ALL, lift, P, type PoseSpec, pop, stagger, swing } from '../../poses/dsl.ts'
-import { dot, path, pline, R, type Recipe, rect, round } from '../../recipe-kit.ts'
+import { ALL, lift, P, type PoseSpec, pop, stagger } from '../../poses/dsl.ts'
+import { path, pline, R, type Recipe, rect, round } from '../../recipe-kit.ts'
 
 export const categories: Record<string, string> = {
   'parentheses-pair': 'code',
-  'regex-pattern': 'code',
   'git-branch': 'code',
   'git-merge': 'code',
   'git-fork': 'code',
@@ -12,17 +11,10 @@ export const categories: Record<string, string> = {
   'code-review': 'code',
   'bug-fix': 'code',
   'api-endpoint': 'code',
-  'webhook-hook': 'code',
 }
 
 export const recipes: Record<string, Recipe> = {
   'parentheses-pair': () => [path('M8.5 3C2.5 8 2.5 16 8.5 21'), path('M15.5 3C21.5 8 21.5 16 15.5 21')],
-  'regex-pattern': (p) => [
-    rect(3.5, 14.5, 6, 6, R(1.5, p, 3)),
-    path('M16 3.5L16 13.5'),
-    path('M11.7 6L20.3 11'),
-    path('M20.3 6L11.7 11'),
-  ],
   'git-branch': (p) => [round(6, 18, 3, p), round(18, 6, 3, p), path('M6 3L6 15'), path('M18 9c0 5-4 9-9 9')],
   'git-merge': (p) => [round(6, 6, 3, p), round(18, 18, 3, p), path('M6 9L6 21'), path('M6 9c0 5 4 9 9 9')],
   'git-fork': (p) => [
@@ -98,23 +90,10 @@ export const recipes: Record<string, Recipe> = {
     path('M16 3.5C18.5 3.5 18.5 5 18.5 7.5S19 11.5 21.5 12C19 12.5 18.5 14 18.5 16.5S18.5 20.5 16 20.5'),
     round(12, 12, 2.5, p),
   ],
-  'webhook-hook': () => [
-    path(
-      'M17.5 16.5L12.3 16.5C11.4 16.5 10.6 17.3 10.2 18.2C9.5 19.7 8 20.5 6.2 20.5C4.2 20.5 2.7 18.9 2.7 16.8C2.7 15.9 3 15.2 3.5 14.5',
-    ),
-    path(
-      'M6.5 16.5L9.1 11.5C9.6 10.6 9.2 9.5 8.6 8.7C8.15 8.1 8.2 7.4 8.2 6.5C8.2 4.6 9.9 3 12 3C13.3 3 14.4 3.7 15 4.7',
-    ),
-    path('M11.5 6.5L14.9 11.5C15.4 12.4 16.6 12.6 17.8 12.5C19.8 12.5 21.5 14.3 21.5 16.5S19.9 20.5 17.8 20.5'),
-    dot(6, 16.5),
-    dot(12, 6.5),
-    dot(18, 16.5),
-  ],
 }
 
 export const poses: Record<string, PoseSpec> = {
   'parentheses-pair': P(2, ['open'], ...stagger([0, 1], { x: -1, y: 0 })),
-  'regex-pattern': P(4, ['match'], swing([1, 2, 3], [16, 8.5], 30)),
   'git-branch': P(4, ['branch'], pop(1, [18, 6], 0.15)),
   'git-merge': P(4, ['merge'], pop(1, [18, 18], 0.15)),
   'git-fork': P(5, ['fork'], pop([0, 1], [12, 5.5], 0.15)),
@@ -122,5 +101,4 @@ export const poses: Record<string, PoseSpec> = {
   'code-review': P(4, ['inspect'], lift(ALL, [11.75, 11.75], 1)),
   'bug-fix': P(5, ['fix'], pop(4, [18.5, 18.07], 0.15)),
   'api-endpoint': P(3, ['ping'], pop(2, [12, 12], 0.2)),
-  'webhook-hook': P(6, ['hook'], pop([3, 4, 5], [12, 11.5], 0.3)),
 }

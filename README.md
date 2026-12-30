@@ -10,8 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/Rawlings/autosvg/actions/workflows/deploy.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/Rawlings/autosvg/deploy.yml?branch=main&style=flat-square&label=deploy&labelColor=0a0a0a&color=525252"></a>
-  <img alt="313 vectors" src="https://img.shields.io/badge/vectors-313-525252?style=flat-square&labelColor=0a0a0a">
-  <img alt="28 categories" src="https://img.shields.io/badge/categories-28-525252?style=flat-square&labelColor=0a0a0a">
+  <img alt="10,000+ vectors" src="https://img.shields.io/badge/vectors-10%2C000%2B-525252?style=flat-square&labelColor=0a0a0a">
+  <img alt="46 categories" src="https://img.shields.io/badge/categories-46-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="Agent ready" src="https://img.shields.io/badge/agent--ready-MCP%20%2B%20JS%20API-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="Motion in pure CSS" src="https://img.shields.io/badge/motion-pure%20CSS-525252?style=flat-square&labelColor=0a0a0a">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-525252?style=flat-square&labelColor=0a0a0a">
@@ -47,9 +47,9 @@ Humans get the same tools in the browser. Agents get them as an [MCP server](too
 
 ## What you get
 
-**313 vectors in 28 categories.** Interface, devices, shopping, home, nature, tools, play: a set that is already organised the way a shop catalogue is, with room to grow. [See the map.](STRUCTURE.md)
+**Over 10,000 vectors in 46 categories.** From interface, devices and shopping to medicine, transport, industry and science: a set that is already organised the way a shop catalogue is, with room to grow. [See the map.](STRUCTURE.md)
 
-**Vectors that move, with no animation code.** Every vector carries its own choreography. Bells ring, lids hinge, a microphone mutes, a cloud uploads then finishes. It is all driven by two CSS numbers, so a hover, a scroll or a click is the whole integration. About 150 more names are simply the same vector in a state.
+**Vectors that move, with no animation code.** Every vector carries its own choreography. Bells ring, lids hinge, a microphone mutes, a cloud uploads then finishes. It is all driven by two CSS numbers, so a hover, a scroll or a click is the whole integration. Further names are simply the same vector in a state.
 
 **One vector into any other.** Morph a sun into a moon, a menu into a cross, or anything into anything, shape to shape.
 

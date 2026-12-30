@@ -18,7 +18,7 @@ order, can narrow to one category, and searching a category's name ("kitchen") f
   describe what a thing *is*. We keep that, with one change: **one home per vector**, so counts are exact and a new
   vector has one obvious place. Other ways to find it are search terms, not extra categories.
 - **Two levels, like PriceRunner; plain names, like Lucide.** Eight sections so the Library has a table of contents;
-  28 categories so no list is long enough to scroll past blindly (the biggest has 28).
+  46 categories, searchable by name, so a list of several hundred stays findable.
 
 (Phosphor's site did not expose its categories in a way I could read, so it was not used.)
 
