@@ -1,20 +1,22 @@
 // One call from compact specs to checked vectors. The first call draws a batch; later calls send only the icons that
 // change. Each batch keeps its specs and pictures in a folder of its own, .cache/draw/<first name>/, so several agents can
 // draw at once; the batch file is written from all the specs.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { listVectorFiles } from '@autosvg/vectors/disk'
 import { root } from '../paths.ts'
 import { type Bench, missing, type Report } from './bench.ts'
 import { ANCHORS, relatives, shapesOf } from './references.ts'
-import { batchPath, biome, categorise, projectCheck, type SeedResult, seed } from './run.ts'
+import { batchPath, categorise, projectCheck, type SeedResult, seed } from './run.ts'
 import { batchSource, blocks, type Compiled, compile } from './spec.ts'
 
 const cache = fileURLToPath(new URL('.cache/draw/', root))
 const folderOf = (id: string): string => `${cache}${id}/`
 const draftFile = (id: string): string => `${folderOf(id)}draft.json`
 const MARKER = '// Written from compact specs'
+const biomeBin = fileURLToPath(new URL('node_modules/.bin/biome', root))
 /** Below this difference a vector is a near copy of another one (see bench.ts). */
 const LOOKALIKE = 0.08
 
@@ -41,7 +43,12 @@ const svgFile = (name: string): string | undefined => listVectorFiles().find((f)
 /** A batch's draft, if its files are still the ones written here. */
 function readDraft(id: string): Draft | undefined {
   if (!existsSync(draftFile(id))) return undefined
-  const draft = JSON.parse(readFileSync(draftFile(id), 'utf8')) as Draft
+  let draft: Draft
+  try {
+    draft = JSON.parse(readFileSync(draftFile(id), 'utf8')) as Draft
+  } catch {
+    return undefined // another run is writing it this moment
+  }
   const sources = (draft.files ?? []).map((file) => (existsSync(file) ? readFileSync(file, 'utf8') : ''))
   const ours = sources.length > 0 && sources.every((source) => source.startsWith(MARKER))
   return ours && Object.keys(draft.icons).every((name) => sources.join('').includes(name)) ? draft : undefined
@@ -200,8 +207,15 @@ export async function draw(spec: string, bench: () => Promise<Bench>): Promise<D
   }
   for (const [file, icons] of files) {
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, batchSource(icons))
-    await biome(file)
+    // formatted in memory and moved into place under a name no one imports, so a parallel run never reads half a file
+    const source = batchSource(icons)
+    const formatted = spawnSync(biomeBin, ['check', '--write', `--stdin-file-path=${file}`], {
+      cwd: fileURLToPath(root),
+      input: source,
+      encoding: 'utf8',
+    }).stdout
+    writeFileSync(`${file}.part`, formatted || source)
+    renameSync(`${file}.part`, file)
     lines.push(...(await categorise(file)).map((problem) => `✗ ${problem}`))
   }
 
@@ -214,11 +228,14 @@ export async function draw(spec: string, bench: () => Promise<Bench>): Promise<D
   lines.push(...shownResult.lines)
   const image = shownResult.image
 
-  const checked = await projectCheck(
-    draft.files,
-    compiled.map((icon) => icon.name),
-  )
-  if (!checked.startsWith('✓')) lines.push(checked)
+  // the whole-project checks are heavy; a large parallel run skips them and runs `pnpm check` once at the end
+  if (!process.env['AUTOSVG_DRAW_QUICK']) {
+    const checked = await projectCheck(
+      draft.files,
+      compiled.map((icon) => icon.name),
+    )
+    if (!checked.startsWith('✓')) lines.push(checked)
+  }
   if (sent.length) lines.push(`review.png, blind.png and blind-key.json are in ${folderOf(draft.id)}`)
   lines.push(`${compiled.length} icons, ${((Date.now() - started) / 1000).toFixed(1)} s`)
   return { text: lines.join('\n'), image }

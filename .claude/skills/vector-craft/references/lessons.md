@@ -137,3 +137,15 @@ Each entry says what was seen. No evidence, no lesson (see AGENTS.md).
 - An edited agent file is not used by a launch made right after the edit; check the `effort` in the transcript before trusting a measurement.
 - A single run of each way proves little: the old way alone ranged from 0.79 M to 1.31 M tokens.
 
+
+### Drawing about a thousand at once (2026-12-30)
+- Six `icon-drawer` agents share one `draw` MCP server: four got no answer for 11 minutes while the server sat idle. Separate `pnpm draw` processes (each its own Chrome) are truly parallel: 23 agents, one per industry, 28 to 72 names each, drew 959 of 1,103 names in about 20 minutes.
+- What broke in parallel and is fixed: hot reload restarting a page mid-check (bench `hmr: false`), a half-written batch or `draft.json` (write then rename). A temporary batch must not end in `.ts` or seed imports it. Set `AUTOSVG_DRAW_QUICK=1` to skip the project checks per run and run `pnpm check` once at the end.
+- Per-group runs cannot see each other's work: one audit of all new names found 19 near-duplicates (lion vs target at 2%) and about 30 geometry faults. Audit in groups of 100; 1,006 at once exceeds the 60 s page timeout.
+- A drawer reviewing its own work is weak evidence (two industries kept 100%). Spot-check sheets.
+
+### Quality over volume (user preference, 2026-12-30)
+- User, on about 1,000 icons drawn by default-effort general agents with their own self-review: "let's not add more like this, they look a bit sloppy". "Change to high reasoning on the agent that does drawing to make it look really nice".
+- Rule: draw with `icon-drawer` (now high effort) plus the separate judge and critic. Do not replace them with general agents to go faster.
+- Triage of those 1,006 by 13 agents judging blind then against names (39 icons a sheet, about 40 s each): 645 weak (129 unrecognisable). A 60-icon self-sample had said 1 in 4. Triage every large batch this way; it is cheap. User: repair and redraw weak icons, do not drop them.
+- Redraws need a blind old-versus-new comparison, then restore the losers: at high effort the new version won only 259 of 449 (first pass) and 89 of 158 (second pass). A drawer's own "all improved" report is not evidence.

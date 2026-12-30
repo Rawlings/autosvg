@@ -1,0 +1,55 @@
+import type { IndustryField } from '../industries.ts'
+
+export const fields: readonly IndustryField[] = [
+  {
+    id: 'general',
+    label: 'General practice',
+    names: [
+      'stethoscope',
+      'blood-pressure-cuff',
+      'thermometer',
+      'syringe',
+      'bandage',
+      'medical-cross',
+      'hospital',
+      'id-card',
+    ],
+  },
+  {
+    id: 'emergency',
+    label: 'Emergency',
+    names: ['oxygen-tank', 'ambulance', 'first-aid-kit', 'defibrillator', 'stretcher', 'iv-bag', 'siren'],
+  },
+  {
+    id: 'hospital',
+    label: 'Hospital and nursing',
+    names: [
+      'crutch',
+      'hospital',
+      'hospital-bed',
+      'iv-bag',
+      'wheelchair',
+      'face-mask',
+      'medical-glove',
+      'accessibility',
+    ],
+  },
+  { id: 'cardiology', label: 'Cardiology', names: ['heart-organ', 'heart-pulse', 'pacemaker', 'heart', 'activity'] },
+  { id: 'neurology', label: 'Neurology', names: ['brain', 'neuron', 'reflex-hammer'] },
+  { id: 'orthopedics', label: 'Orthopedics', names: ['knee-joint', 'bone', 'spine', 'skull', 'x-ray'] },
+  { id: 'dentistry', label: 'Dentistry', names: ['dental-mirror', 'tooth', 'toothbrush', 'toothpaste'] },
+  { id: 'ophthalmology', label: 'Ophthalmology', names: ['eye', 'glasses', 'eye-chart', 'eye-dropper'] },
+  { id: 'ent', label: 'Ear, nose and throat', names: ['hearing-aid', 'ear', 'nose'] },
+  { id: 'pulmonology', label: 'Pulmonology', names: ['lungs', 'inhaler', 'face-mask'] },
+  { id: 'gastroenterology', label: 'Gastroenterology', names: ['intestines', 'stomach', 'liver'] },
+  { id: 'urology', label: 'Urology and nephrology', names: ['kidney', 'bladder'] },
+  { id: 'womens-health', label: "Women's and children's health", names: ['uterus', 'pregnancy', 'pacifier'] },
+  { id: 'surgery', label: 'Surgery', names: ['scalpel', 'face-mask', 'medical-glove', 'syringe'] },
+  { id: 'radiology', label: 'Radiology', names: ['x-ray'] },
+  {
+    id: 'laboratory',
+    label: 'Laboratory',
+    names: ['microscope', 'flask', 'test-tube', 'petri-dish', 'blood-bag', 'dna', 'virus', 'bacteria'],
+  },
+  { id: 'pharmacy', label: 'Pharmacy', names: ['pill', 'pill-bottle', 'blister-pack', 'mortar-pestle', 'syringe'] },
+]

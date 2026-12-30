@@ -2,7 +2,7 @@
 name: icon-drawer
 description: Draws new icons for this set. Give it the names (up to 10), already checked to be new, and any note on what one means. Use it for every batch of new icons.
 tools: mcp__draw__vectors_draw
-effort: medium
+effort: high
 mcpServers:
   - draw:
       type: stdio

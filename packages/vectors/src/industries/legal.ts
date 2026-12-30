@@ -1,0 +1,35 @@
+import type { IndustryField } from '../industries.ts'
+
+export const fields: readonly IndustryField[] = [
+  {
+    id: 'files',
+    label: 'Files and writing',
+    names: [
+      'gavel',
+      'law-book',
+      'court-building',
+      'parliament-dome',
+      'ballot-box',
+      'voting-booth',
+      'podium-speaker',
+      'official-seal',
+      'wax-seal',
+      'signature-pen',
+      'scroll',
+      'filing-cabinet',
+      'case-file',
+      'evidence-folder',
+      'national-flag',
+      'city-hall',
+      'petition',
+      'decree',
+      'ribbon-rosette',
+      'visa-document',
+      'redacted-document',
+      'document-stack',
+      'paper-shredder',
+      'desk-tray',
+      'wall-calendar',
+    ],
+  },
+]

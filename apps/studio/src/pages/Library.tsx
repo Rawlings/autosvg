@@ -1,17 +1,26 @@
 import { api } from '@autosvg/engine'
-import { bySection, hasVector } from '@autosvg/vectors'
+import { bySection, hasVector, INDUSTRIES } from '@autosvg/vectors'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useEngine } from '../app/hooks.ts'
 import { useRouter } from '../app/router.tsx'
+import { useIndustry } from '../components/library/useIndustry.ts'
 import { VectorDetail } from '../components/library/VectorDetail.tsx'
 import { type GridHandle, VectorGrid } from '../components/library/VectorGrid.tsx'
 import { filterNames, searchTexts, useVectorIndex } from '../components/library/vector-index.ts'
 
-/** The Library's address: the search, the category filter and the selected vector all survive a reload. */
-function address(q: string, category: string, vector: string | null): string {
+interface Filter {
+  category: string
+  industry: string
+  field: string
+}
+
+/** The Library's address: the search, the filters and the selected vector all survive a reload. */
+function address(q: string, filter: Filter, vector: string | null): string {
   const query = new URLSearchParams()
   if (q) query.set('q', q)
-  if (category) query.set('category', category)
+  if (filter.category) query.set('category', filter.category)
+  if (filter.industry) query.set('industry', filter.industry)
+  if (filter.field) query.set('field', filter.field)
   if (vector) query.set('vector', vector)
   const search = query.toString()
   return search ? `/?${search}` : '/'
@@ -22,6 +31,10 @@ export default function Library() {
   const { params, navigate } = useRouter()
   const selected = params.get('vector')
   const category = params.get('category') ?? ''
+  const industry = params.get('industry') ?? ''
+  const field = params.get('field') ?? ''
+  const filter = useMemo(() => ({ category, industry, field }), [category, industry, field])
+  const { fields, within, loading } = useIndustry(industry, field)
   const urlQuery = params.get('q') ?? ''
   const search = useRef<HTMLInputElement>(null)
   const grid = useRef<GridHandle>(null)
@@ -39,10 +52,10 @@ export default function Library() {
     if (q === written.current) return
     const timer = setTimeout(() => {
       written.current = q
-      navigate(address(q, category, selected), { replace: true })
+      navigate(address(q, filter, selected), { replace: true })
     }, 250)
     return () => clearTimeout(timer)
-  }, [q, category, selected, navigate])
+  }, [q, filter, selected, navigate])
 
   // the search text of the whole set is made once, when the page has nothing better to do
   useEffect(() => {
@@ -56,9 +69,9 @@ export default function Library() {
 
   const term = useDeferredValue(q)
   const style = useDeferredValue(snap.style)
-  const shown = useMemo(() => filterNames(names, term, category), [names, term, category])
+  const shown = useMemo(() => filterNames(names, term, category, within), [names, term, category, within])
 
-  const select = (name: string | null) => navigate(address(q, category, name), { replace: true })
+  const select = (name: string | null) => navigate(address(q, filter, name), { replace: true })
   const close = () => {
     if (selected) grid.current?.focus(selected)
     select(null)
@@ -134,7 +147,7 @@ export default function Library() {
               value={category}
               onChange={(e) => {
                 written.current = q
-                navigate(address(q, e.target.value, selected), { replace: true })
+                navigate(address(q, { ...filter, category: e.target.value }, selected), { replace: true })
               }}
             >
               <option value="">All categories</option>
@@ -149,6 +162,40 @@ export default function Library() {
                 </optgroup>
               ))}
             </select>
+            <select
+              className="lib-category"
+              aria-label="Industry"
+              value={industry}
+              onChange={(e) => {
+                written.current = q
+                navigate(address(q, { ...filter, industry: e.target.value, field: '' }, selected), { replace: true })
+              }}
+            >
+              <option value="">All industries</option>
+              {INDUSTRIES.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.label}
+                </option>
+              ))}
+            </select>
+            {fields.length > 0 && (
+              <select
+                className="lib-category"
+                aria-label="Field"
+                value={field}
+                onChange={(e) => {
+                  written.current = q
+                  navigate(address(q, { ...filter, field: e.target.value }, selected), { replace: true })
+                }}
+              >
+                <option value="">All fields</option>
+                {fields.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            )}
             <label className="inline-field lib-size">
               <span>Size</span>
               <input
@@ -173,7 +220,9 @@ export default function Library() {
             onSelect={(name) => select(selected === name ? null : name)}
             onOpen={(name) => navigate(`/showcase?vector=${name}`)}
           />
-          {!shown.length && <p className="empty">{term ? `No vectors match “${term}”.` : 'No vectors here.'}</p>}
+          {!shown.length && !loading && (
+            <p className="empty">{term ? `No vectors match “${term}”.` : 'No vectors here.'}</p>
+          )}
         </section>
 
         <aside className="lib-detail" aria-label="Details">

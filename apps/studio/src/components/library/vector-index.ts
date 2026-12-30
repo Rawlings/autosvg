@@ -74,13 +74,19 @@ export function searchTexts(): readonly string[] {
   return haystacks
 }
 
-/** The names that match the search and the category filter (a category id, or `section-<id>`), in library order. */
-export function filterNames(names: readonly string[], query: string, category: string): readonly string[] {
+/** The names that match the search, the category filter (a category id, or `section-<id>`) and the industry, in library order. */
+export function filterNames(
+  names: readonly string[],
+  query: string,
+  category: string,
+  within: ReadonlySet<string> | null = null,
+): readonly string[] {
   const term = query.trim().toLowerCase()
-  if (!term && !category) return names
+  if (!term && !category && !within) return names
   const section = category.startsWith('section-') ? category.slice('section-'.length) : ''
   const texts = term ? searchTexts() : []
   return names.filter((name, i) => {
+    if (within && !within.has(name)) return false
     if (term && !texts[i]?.includes(term)) return false
     if (!category) return true
     const own = vectorCategory(name) ?? ''

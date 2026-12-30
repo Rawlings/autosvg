@@ -162,7 +162,8 @@ export class Bench {
     const server = await createServer({
       root: fileURLToPath(new URL('apps/studio/', root)),
       logLevel: 'error',
-      server: { port: 0, host: '127.0.0.1' },
+      // no hot reload: files written by parallel runs would reload the page in the middle of a check (reload() does it)
+      server: { port: 0, host: '127.0.0.1', hmr: false },
     })
     await server.listen()
     const url = server.resolvedUrls?.local[0]

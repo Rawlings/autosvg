@@ -1,0 +1,38 @@
+import type { IndustryField } from '../industries.ts'
+
+export const fields: readonly IndustryField[] = [
+  {
+    id: 'transport',
+    label: 'Transport',
+    names: [
+      'airplane',
+      'airplane-takeoff',
+      'airplane-landing',
+      'helicopter',
+      'glider',
+      'hot-air-balloon',
+      'blimp',
+      'jet-engine',
+      'propeller',
+      'cockpit-yoke',
+      'control-tower',
+      'runway',
+      'windsock',
+      'boarding-pass',
+      'passport',
+      'luggage-tag',
+      'baggage-carousel',
+      'metal-detector',
+      'departure-board',
+      'airport-stairs',
+      'parachute',
+      'rocket-launch',
+      'space-capsule',
+      'lunar-rover',
+      'ufo',
+      'paraglider',
+      'seaplane',
+      'fighter-jet',
+    ],
+  },
+]
