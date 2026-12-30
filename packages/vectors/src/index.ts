@@ -5,6 +5,7 @@ import { index, loadPack, loadRecipePack, packOf } from 'virtual:autosvg/set'
 import { createRegistry, type VectorSource } from './registry.ts'
 
 export * from './categories.ts'
+export * from './industries.ts'
 export * from './name.ts'
 export type { VectorEntry, VectorSource } from './registry.ts'
 

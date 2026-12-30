@@ -60,7 +60,7 @@ Packages (each depends only on the ones above it): `packages/vectors`, `packages
 
 ## How to work
 
-For any task about icons, the set, or the icon tooling, **use the `vector-craft` skill** and follow it. New icons: it checks the concept, hands drawing to `icon-drawer`, has `icon-judge` and `icon-critic` review, and `icon-fixer` redraw what they reject. Do not raise the drawer's effort: it costs about three times as much. Changing icons or tooling: read the lessons, then work by hand. Done means the checks pass **and** someone looked at the small render and it is good.
+For any task about icons, the set, or the icon tooling, **use the `vector-craft` skill** and follow it. New icons: it checks the concept, hands drawing to `icon-drawer`, has `icon-judge` and `icon-critic` review, and `icon-fixer` redraw what they reject. The drawer runs at high effort: the user wants the drawings to look really nice and accepts the higher cost. Changing icons or tooling: read the lessons, then work by hand. Done means the checks pass **and** someone looked at the small render and it is good.
 
 ## Rules that always apply
 

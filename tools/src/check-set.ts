@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { POSES } from '@autosvg/core'
 import { readBatches } from '@autosvg/core/batch-files'
-import { categoryById, nameProblems } from '@autosvg/vectors'
+import { categoryById, INDUSTRIES, nameProblems } from '@autosvg/vectors'
 import { listVectorFiles, svgDir } from '@autosvg/vectors/disk'
 
 /** Most vectors in one batch file: more and a review, a diff and a merge stop being readable. */
@@ -69,6 +69,13 @@ for (const { path, category, batch } of await readBatches()) {
     const home = owner.get(name)
     if (home && home !== category) problems.push(`${name}: drawn in batches/${category}/ but filed in svg/${home}/`)
   }
+}
+
+for (const industry of INDUSTRIES) {
+  for (const field of (await industry.load()).fields)
+    for (const name of field.names)
+      if (!owner.has(name))
+        problems.push(`industries/${industry.id}: ${field.id} lists "${name}", which is not a vector`)
 }
 
 if (problems.length) {

@@ -4,6 +4,7 @@ import { listVectorFiles, readVector, statesInSvg } from './disk.ts'
 import { createRegistry, type VectorSource } from './registry.ts'
 
 export * from './categories.ts'
+export * from './industries.ts'
 export * from './name.ts'
 export type { VectorEntry, VectorSource } from './registry.ts'
 

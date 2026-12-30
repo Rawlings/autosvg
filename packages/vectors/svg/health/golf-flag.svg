@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" data-motion="flutter">
+  <path d="M9 17.5L9 4" />
+  <path data-ox="9" data-oy="7.5" data-c1="1" data-k1="2" data-r1="-6" data-c2="1" data-k2="1" data-w2="0.5" data-y2="0.5" d="M9 4L17.5 7.5L9 11" />
+  <path d="M6.5 16C4.5 16.5 3.5 17.5 3.5 18C3.5 19.5 7 20.5 12 20.5S20.5 19.5 20.5 18C20.5 16.8 17.5 15.8 14 15.5" />
+</svg>

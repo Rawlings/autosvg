@@ -1,0 +1,37 @@
+import type { IndustryField } from '../industries.ts'
+
+export const fields: readonly IndustryField[] = [
+  {
+    id: 'shopping',
+    label: 'Shopping and payments',
+    names: [
+      'parcel',
+      'open-box',
+      'stacked-boxes',
+      'pallet',
+      'pallet-jack',
+      'shipping-container',
+      'hand-truck',
+      'conveyor-belt',
+      'warehouse',
+      'barcode-scanner',
+      'packing-tape',
+      'crate',
+      'barrel',
+      'sack',
+      'weighing-platform',
+      'shipping-label',
+      'fragile-sign',
+      'this-side-up',
+      'shelving-rack',
+      'mailbox',
+      'post-box',
+      'envelope-open',
+      'postage-stamp',
+      'courier-bag',
+      'delivery-drone',
+      'cargo-plane',
+      'cargo-ship',
+    ],
+  },
+]
