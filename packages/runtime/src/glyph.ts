@@ -8,8 +8,8 @@
 // CSS variables (set them on any element; every vector inside follows):
 //   --autosvg-stroke  --autosvg-cap  --autosvg-join  --autosvg-dash  --autosvg-color  --autosvg-size     (CSS only)
 //   --autosvg-radius  --autosvg-curve                                                         (runtime)
-import { type Cap, DEFAULT_STYLE, type Join, POSES, type Style } from '@autosvg/core'
-import { renderIcon, resolve } from './render.ts'
+import { type Cap, DEFAULT_STYLE, type Join, type Style } from '@autosvg/core'
+import { ensureVectors, needsLoading, renderIcon, resolve, statesFor } from './render.ts'
 
 const CAPS: readonly Cap[] = ['butt', 'round', 'square']
 const JOINS: readonly Join[] = ['miter', 'round', 'bevel']
@@ -49,12 +49,40 @@ function syncState(el: HTMLElement, name: string | null): void {
   const wanted = el.getAttribute('state')
   let stop: number | null = null
   if (found?.state) stop = found.state // the name itself says the state: mic-off
-  if (wanted !== null) stop = wanted === '' ? 0 : (POSES[found?.base ?? name ?? '']?.states?.indexOf(wanted) ?? -1) + 1
+  if (wanted !== null) stop = wanted === '' ? 0 : statesFor(found?.base ?? name ?? '').indexOf(wanted) + 1
   if (stop === null) {
     el.style.removeProperty('--autosvg-state')
     return
   }
   el.style.setProperty('--autosvg-state', String(stop))
+}
+
+// Elements waiting for a drawing (or a recipe). Everything asked for in one task is fetched in one go.
+const waiting = new Set<HTMLElement>()
+
+function wait(el: HTMLElement): void {
+  if (!waiting.size) queueMicrotask(fetchWaiting)
+  waiting.add(el)
+}
+
+async function fetchWaiting(): Promise<void> {
+  const batch = [...waiting].filter((el) => el.isConnected)
+  waiting.clear()
+  const names = batch.flatMap((el) => el.getAttribute('name') ?? [])
+  // recipes are wanted if any of them is drawn away from the saved radius and curve
+  const odd = batch.map(readParams).find((p) => p.radius !== DEFAULT_STYLE.radius || p.curve !== DEFAULT_STYLE.curve)
+  try {
+    await ensureVectors(names, odd ?? DEFAULT_STYLE)
+  } catch (e) {
+    // biome-ignore lint/suspicious/noConsole: a pack that did not load should be visible to the developer
+    console.warn(e instanceof Error ? e.message : e)
+    return // the elements stay as they are; the next change to one of them asks again
+  }
+  for (const el of batch) {
+    if (!el.isConnected) continue
+    drawn.delete(el)
+    renderGlyph(el)
+  }
 }
 
 /** <autosvg name="home"></autosvg>: draws the vector, and redraws it when the geometry variables change. */
@@ -70,11 +98,20 @@ function renderGlyph(el: HTMLElement): void {
   // Clamped too: a spring or bounce easing overshoots its target, and a negative radius would break the geometry.
   p.radius = Math.round(Math.max(0, p.radius) * 20) / 20
   p.curve = Math.round(Math.min(1.2, Math.max(0, p.curve)) * 20) / 20
-  const key = [name, p.radius, p.curve].join('|')
+  const base = resolve(name)?.base ?? name
+  if (needsLoading(base, p)) {
+    wait(el)
+    if (needsLoading(base)) {
+      // no drawing at all yet: show nothing rather than the previous name's drawing
+      if (drawn.delete(el)) el.textContent = ''
+      return
+    }
+  }
+  const key = [name, p.radius, p.curve, needsLoading(base, p)].join('|')
   if (key === drawn.get(el)) return // only geometry needs a redraw; stroke etc. are pure CSS
   drawn.set(el, key)
   try {
-    el.innerHTML = renderIcon(resolve(name)?.base ?? name, p)
+    el.innerHTML = renderIcon(base, p)
   } catch (e) {
     el.textContent = ''
     // biome-ignore lint/suspicious/noConsole: a wrong vector name should be visible to the developer

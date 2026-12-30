@@ -61,7 +61,10 @@ export function Router({ children }: { children: ReactNode }) {
     const samePage = to.split('?')[0] === inApp(location.pathname)
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (replace || samePage || still || !document.startViewTransition) go()
-    else document.startViewTransition(() => flushSync(go))
+    else {
+      // a second change of page before this one has played skips it: the page still changes, so that is not an error
+      document.startViewTransition(() => flushSync(go)).ready.catch(() => undefined)
+    }
   }, [])
 
   const value = useMemo<RouterValue>(() => {

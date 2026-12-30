@@ -1,12 +1,30 @@
 import { CHANNEL_VAR, channelsOf, DEFAULT_STYLE, POSES } from '@autosvg/core'
 import { renderIcon } from '@autosvg/engine'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useVectorsReady, WITH_POSE } from '../../app/hooks.ts'
 import { Glyph } from '../../components/Glyph.tsx'
 import { cssVars } from '../../lib/css.ts'
 import { LOOK_NAME, type PlayChannel, playOn } from './play.ts'
 
+interface PlayerProps {
+  name: string
+  onStop?: (stop: number) => void
+}
+
 /** One vector: its motion, its states, its frames, and the data in its SVG. */
-export function Player({ name, onStop }: { name: string; onStop?: (stop: number) => void }) {
+export function Player(props: PlayerProps) {
+  // the empty stage holds the room while the drawing and its pose are on their way
+  if (!useVectorsReady([props.name], WITH_POSE)) {
+    return (
+      <div className="player">
+        <div className="detail-stage tall carried-stage" aria-busy="true" />
+      </div>
+    )
+  }
+  return <LoadedPlayer key={props.name} {...props} />
+}
+
+function LoadedPlayer({ name, onStop }: PlayerProps) {
   const spec = POSES[name]
   const own = channelsOf(name)
   const states = spec?.states ?? []

@@ -1,13 +1,13 @@
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { fileURLToPath } from 'node:url'
+import { categoryById, nameProblems } from '@autosvg/vectors'
+import { listVectorFiles, svgDir } from '@autosvg/vectors/disk'
 import type { Plugin } from 'vite'
-
-const vectorsDir = new URL('../../packages/vectors/svg/', import.meta.url)
 
 /** What the canvas sends: the vector's name and its drawing. */
 interface SaveRequest {
   name: string
+  category: string
   svg: string
 }
 
@@ -19,12 +19,15 @@ function reply(res: ServerResponse, code: number, body: { ok: boolean; name?: st
 
 /** The one request body this endpoint accepts, or a thrown error that says what is wrong with it. */
 function parseRequest(body: string): SaveRequest {
-  const { name, svg } = JSON.parse(body) as Partial<SaveRequest>
-  if (typeof name !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) throw new Error('name must be kebab-case')
+  const { name, category, svg } = JSON.parse(body) as Partial<SaveRequest>
+  if (typeof name !== 'string') throw new Error('name is missing')
+  const [problem] = nameProblems(name)
+  if (problem) throw new Error(`"${name}" ${problem}`)
+  if (typeof category !== 'string' || !categoryById(category)) throw new Error(`unknown category "${category}"`)
   if (typeof svg !== 'string' || !svg.trim().startsWith('<svg') || /<script|\son\w+=/i.test(svg)) {
     throw new Error('not a plain SVG')
   }
-  return { name, svg }
+  return { name, category, svg }
 }
 
 function handle(req: IncomingMessage, res: ServerResponse): void {
@@ -49,8 +52,14 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
   })
   req.on('end', () => {
     try {
-      const { name, svg } = parseRequest(body)
-      writeFileSync(fileURLToPath(new URL(`${name}.svg`, vectorsDir)), `${svg.trim()}\n`)
+      const { name, category, svg } = parseRequest(body)
+      // an existing vector stays where it is: moving it to another category is a file move, not a save
+      let path = listVectorFiles().find((f) => f.name === name)?.path
+      if (path === undefined) {
+        mkdirSync(`${svgDir()}${category}`, { recursive: true })
+        path = `${svgDir()}${category}/${name}.svg`
+      }
+      writeFileSync(path, `${svg.trim()}\n`)
       reply(res, 200, { ok: true, name })
     } catch (e) {
       reply(res, 400, { ok: false, error: e instanceof Error ? e.message : String(e) })
@@ -59,7 +68,7 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
 }
 
 /**
- * Dev-server only: lets the canvas save a vector straight to packages/vectors/svg/<name>.svg.
+ * Dev-server only: lets the canvas save a vector straight to packages/vectors/svg/<category>/<name>.svg.
  * Local use: same-origin requests only, kebab-case names only, SVG only.
  */
 export function saveVectors(): Plugin {

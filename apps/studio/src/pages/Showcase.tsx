@@ -23,7 +23,10 @@ export default function Showcase() {
           {vector}, <span>in your look</span>
         </h2>
         <p>
-          Drag to turn it. <kbd>[</kbd> and <kbd>]</kbd> step through the set.{' '}
+          Drag to turn it.{' '}
+          <span className="key-hint">
+            <kbd>[</kbd> and <kbd>]</kbd> step through the set.{' '}
+          </span>
           <Link to={`/?vector=${vector}`}>Back to {vector} in the Library</Link>.
         </p>
         <Tube3D vector={vector} onVector={carry} target={root} />

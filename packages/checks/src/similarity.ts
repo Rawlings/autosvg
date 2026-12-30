@@ -1,6 +1,6 @@
 import { DEFAULT_STYLE } from '@autosvg/core'
-import { renderIcon } from '@autosvg/runtime'
-import { VECTORS } from '@autosvg/vectors'
+import { ensureVectors, renderIcon } from '@autosvg/runtime'
+import { hasVector, vectorCategory, vectorNames } from '@autosvg/vectors'
 import { PX, rasterise } from './measure/raster.ts'
 
 /** An existing vector that looks like another one, and by how much they differ (0 = identical, 1 = nothing in common). */
@@ -64,6 +64,7 @@ async function maskOf(name: string): Promise<Mask> {
     }
   }
   const mask = { ink, grown: grow(ink, GROW), count }
+  if (masks.size > 5000) masks.clear() // 18 KB each
   masks.set(svg, mask)
   return mask
 }
@@ -80,30 +81,39 @@ function difference(a: Mask, b: Mask): number {
   return 1 - (aNearB / a.count + bNearA / b.count) / 2
 }
 
-/** For each name, the `k` other vectors of the set that look most like it. A vector that is almost another one is a second copy. */
+/** Up to this many vectors every one is compared with every one; past it only the likely twins. */
+const EVERYONE = 1500
+
+/** Who `name` could be a second copy of: the whole set while it is small, else its category and the names that share a word. */
+function candidates(name: string): string[] {
+  const all = vectorNames()
+  if (all.length <= EVERYONE) return all.filter((other) => other !== name)
+  const category = vectorCategory(name)
+  const words = new Set(name.split('-'))
+  const sharing = all.filter((o) => o !== name && o.split('-').some((w) => words.has(w)))
+  const beside = all.filter((o) => o !== name && vectorCategory(o) === category)
+  // the names that share a word come first; a very large category is sampled evenly to fill the rest
+  const room = Math.max(0, EVERYONE - sharing.length)
+  const step = Math.max(1, beside.length / Math.max(1, room))
+  const spread = beside.filter((_, i) => Math.floor(i % step) === 0).slice(0, room)
+  return [...new Set([...sharing.slice(0, EVERYONE), ...spread])]
+}
+
+async function masksFor(names: readonly string[]): Promise<void> {
+  await ensureVectors(names)
+  for (let i = 0; i < names.length; i += 32) await Promise.all(names.slice(i, i + 32).map(maskOf))
+}
+
+/** For each name, the `k` other vectors that look most like it. A vector that is almost another one is a second copy. */
 export async function nearestVectors(names: readonly string[], k = 3): Promise<Record<string, Neighbour[]>> {
-  const all = new Map<string, Mask>()
-  const vectors = VECTORS.map((i) => i.name)
-  for (let i = 0; i < vectors.length; i += 32) {
-    const chunk = vectors.slice(i, i + 32)
-    const drawn = await Promise.all(chunk.map(maskOf))
-    for (const [j, name] of chunk.entries()) {
-      const mask = drawn[j]
-      if (mask) all.set(name, mask)
-    }
-  }
   const out: Record<string, Neighbour[]> = {}
-  for (const name of names) {
-    const mine = all.get(name)
-    if (!mine) continue
-    out[name] = vectors
-      .filter((other) => other !== name)
-      .flatMap((other) => {
-        const theirs = all.get(other)
-        return theirs ? [{ name: other, diff: +difference(mine, theirs).toFixed(3) }] : []
-      })
-      .sort((x, y) => x.diff - y.diff)
-      .slice(0, k)
+  for (const name of names.filter(hasVector)) {
+    const others = candidates(name)
+    await masksFor([name, ...others])
+    const mine = await maskOf(name)
+    const scored: Neighbour[] = []
+    for (const other of others) scored.push({ name: other, diff: +difference(mine, await maskOf(other)).toFixed(3) })
+    out[name] = scored.sort((x, y) => x.diff - y.diff).slice(0, k)
   }
   return out
 }

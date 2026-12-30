@@ -15,9 +15,11 @@
     "quick": "node src/quick.ts",
     "geom": "node src/geom.ts",
     "batches": "node src/batches.ts",
-    "categories:check": "node src/check-categories.ts",
+    "set:check": "node src/check-set.ts",
+    "scale": "node src/scale-test.ts",
     "shot": "node src/shot.ts",
-    "hero": "node src/hero.ts"
+    "hero": "node src/hero.ts",
+    "draw": "node src/draw.ts"
   },
   "dependencies": {
     "@autosvg/checks": "workspace:*",

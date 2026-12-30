@@ -26,8 +26,8 @@ import {
   splitTop,
   withPose,
 } from '@autosvg/core'
-import { renderIcon } from '@autosvg/runtime'
-import { VECTORS } from '@autosvg/vectors'
+import { ensureVectors, renderIcon } from '@autosvg/runtime'
+import { getVector, vectorNames } from '@autosvg/vectors'
 import { analyse, inkDiff, maxJump, posedSvg } from './measure/index.ts'
 
 const MARGIN = 0.5 // drawn ink must stay this far inside the 24 canvas
@@ -217,9 +217,11 @@ export interface PoseLintReport {
 }
 
 export async function lintPoses(
-  names: readonly string[] = VECTORS.map((i) => i.name),
+  names: readonly string[] = vectorNames(),
   { onProgress }: { onProgress?: (done: number, total: number) => void } = {},
 ): Promise<PoseLintReport> {
+  // a radius away from the default makes the browser fetch the recipes, and with them the pose table of new vectors
+  await ensureVectors(names, { radius: 0, curve: 0 })
   const issues: Record<string, string[]> = {}
   const notes: Record<string, string[]> = {}
   const host = document.createElement('div')
@@ -255,7 +257,7 @@ export async function lintPoses(
       beatTotal += spec.parts.reduce((s, p) => s + p.beats.length * (p.at === 'all' ? 1 : [p.at].flat().length), 0)
 
       // the saved file must carry exactly the pose the table describes
-      const file = VECTORS.find((i) => i.name === name)
+      const file = getVector(name)
       if (!file) problems.push('no saved file')
       else {
         const inner = innerOf(file.svg)

@@ -10,6 +10,8 @@
       "node": "./src/node.ts",
       "default": "./src/index.ts"
     },
+    "./vite": "./src/vite/index.ts",
+    "./disk": "./src/disk.ts",
     "./svg/*": "./svg/*"
   },
   "files": [

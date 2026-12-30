@@ -1,9 +1,10 @@
 # How the set is organised
 
-Every vector lives in exactly one **category**, and every category in one of eight **sections**. The data is
-[`packages/vectors/src/categories.ts`](packages/vectors/src/categories.ts); `pnpm categories:check` (part of `pnpm check`)
-fails for a vector with no category, a name listed twice, or a name that is not a file. The Library page reads the same
-file: with no search it shows the set in this order, and searching for a category name ("kitchen") finds its members.
+Every vector lives in exactly one **category**, and every category in one of eight **sections**. A category is a
+folder, `packages/vectors/svg/<category>/`, so membership needs no list and cannot be double. The categories themselves
+are defined in [`packages/vectors/src/categories.ts`](packages/vectors/src/categories.ts). Names and layout rules:
+[NAMING.md](NAMING.md). `pnpm set:check` (part of `pnpm check`) enforces them. The Library page shows the set in this
+order, can narrow to one category, and searching a category's name ("kitchen") finds its members.
 
 ## Where the shape came from
 
@@ -23,46 +24,44 @@ file: with no search it shows the set in this order, and searching for a categor
 
 ## The map
 
-| Section | Category | Vectors | PriceRunner it serves |
-| --- | --- | ---: | --- |
-| Interface | Actions | 28 | |
-| | Controls and layout | 19 | |
-| | Status and reactions | 13 | |
-| | Shapes and symbols | 9 | |
-| Content and data | Files and writing | 11 | |
-| | Design and drawing | 5 | |
-| | Charts and maths | 10 | |
-| | Code and data | 13 | |
-| | Time and calendar | 6 | |
-| Devices and media | Computing and devices | 15 | Computing, Phones & Wearables |
-| | Connectivity | 8 | |
-| | Sound and music | 11 | Sound & Vision, Gaming & Entertainment |
-| | Photo and video | 6 | Photography |
-| People and access | People and access | 8 | |
-| | Communication | 4 | |
-| Commerce | Shopping and payments | 14 | the whole site: shop, basket, price, deal |
-| | Fashion and accessories | 8 | Clothing & Accessories |
-| Home and living | Home and furniture | 14 | Home & Interior |
-| | Food and kitchen | 19 | Home & Interior (kitchen, food and drink) |
-| | Garden and outdoors | 11 | Garden & Patio, Sports & Outdoor (camping) |
-| Nature and world | Direction and places | 15 | |
-| | Transport | 8 | Motor Transport |
-| | Weather and sky | 10 | |
-| | Nature and animals | 6 | |
-| Making and play | Tools and DIY | 11 | Do it yourself |
-| | Health and sport | 10 | Health & Beauty, Sports & Outdoor |
-| | Games and toys | 7 | Toys & Hobbies, Kids & Family, Gaming & Entertainment |
-| | Science and learning | 4 | |
+| Section | Category | PriceRunner it serves |
+| --- | --- | --- |
+| Interface | Actions | |
+| | Controls and layout | |
+| | Status and reactions | |
+| | Shapes and symbols | |
+| Content and data | Files and writing | |
+| | Design and drawing | |
+| | Charts and maths | |
+| | Code and data | |
+| | Time and calendar | |
+| Devices and media | Computing and devices | Computing, Phones & Wearables |
+| | Connectivity | |
+| | Sound and music | Sound & Vision, Gaming & Entertainment |
+| | Photo and video | Photography |
+| People and access | People and access | |
+| | Communication | |
+| Commerce | Shopping and payments | the whole site: shop, basket, price, deal |
+| | Fashion and accessories | Clothing & Accessories |
+| Home and living | Home and furniture | Home & Interior |
+| | Food and kitchen | Home & Interior (kitchen, food and drink) |
+| | Garden and outdoors | Garden & Patio, Sports & Outdoor (camping) |
+| Nature and world | Direction and places | |
+| | Transport | Motor Transport |
+| | Weather and sky | |
+| | Nature and animals | |
+| Making and play | Tools and DIY | Do it yourself |
+| | Health and sport | Health & Beauty, Sports & Outdoor |
+| | Games and toys | Toys & Hobbies, Kids & Family, Gaming & Entertainment |
+| | Science and learning | |
 
-## Rules for adding a vector
+Counts are not written here; the Library page shows them.
 
-1. Pick the category by what the thing **is**, not where it is used (a bell is *status*, not *shopping*). If two fit,
-   take the one a person would look in first.
-2. Add the name, in alphabetical order, to that category's list in `categories.ts`. A state (`mic-off`) is not a
-   vector; it belongs to its base.
-3. Do not add a category for one or two vectors. A new category needs about eight that nothing else fits. The two likely
-   ones are marked below.
-4. Run `pnpm categories:check`.
+## Adding a vector
+
+Follow [NAMING.md](NAMING.md). In short: pick the category by what the thing **is** (a bell is *status*, not
+*shopping*), put its batch in `packages/core/src/batches/<category>/`, and let `pnpm seed` file the drawing. Do not add a
+category for one or two vectors; do split one before it passes 2,000.
 
 ## Where the next vectors are needed
 

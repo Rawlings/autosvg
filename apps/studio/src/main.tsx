@@ -7,8 +7,10 @@ import '@autosvg/runtime/css/depth.css' // opt-in: a lit, glossy look and a cast
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/app.css'
+import './styles/library.css'
 import './styles/showcase.css'
 import './styles/industries.css'
+import './styles/responsive.css'
 import { createRoot } from 'react-dom/client'
 
 // <autosvg> is a plain element (a custom element name needs a hyphen), so React's development build warns once that it does not

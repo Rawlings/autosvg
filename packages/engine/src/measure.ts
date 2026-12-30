@@ -10,7 +10,7 @@ import {
 } from '@autosvg/checks'
 import { type ShapeReport, analyse as shapeAnalyse } from '@autosvg/checks/paper'
 import { RECIPES, SPEC, type Style, stripStateShapes } from '@autosvg/core'
-import { renderIcon } from '@autosvg/runtime'
+import { ensureVectors, renderIcon } from '@autosvg/runtime'
 import { getVector } from '@autosvg/vectors'
 import { SIZE } from './markup.ts'
 import { getName } from './state.ts'
@@ -60,6 +60,7 @@ const coverageCache = new Map<string, Coverage>()
  * visible change has no (or a broken) recipe.
  */
 export async function coverageFor(name: string): Promise<Coverage | null> {
+  await ensureVectors([name], { radius: 0, curve: 0 })
   const vector = getVector(name)
   if (!vector) return null
   const key = `${name}|${vector.svg}|${Object.hasOwn(RECIPES, name)}`

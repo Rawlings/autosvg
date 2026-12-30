@@ -6,18 +6,18 @@
 //   vectors_geom    Paper.js geometry in Node: rotate, union, subtract
 //   vectors_find    existing vector names that contain some words (the concept check)
 //   vectors_remove  delete vector files that were dropped
-import { execFile } from 'node:child_process'
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { batchFile, batchNumbers, writeBatchIndex } from './lib/batches.ts'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { listVectorFiles } from '@autosvg/vectors/disk'
+import { writeBatchIndex } from './lib/batches.ts'
 import { Bench, formatReport, missing, type Report } from './lib/bench.ts'
+import { draw } from './lib/draw.ts'
 import { evalGeom } from './lib/geom.ts'
-import { root, vectorDir } from './paths.ts'
+import { biome, categorise, namesIn, placeBatch, projectCheck, seed } from './lib/run.ts'
 
 type Json = Record<string, unknown>
 type Content = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: 'image/png' }
 
-const toolsDir = fileURLToPath(new URL('tools/', root))
 const log = (text: string): void => {
   process.stderr.write(`[vectors-mcp] ${text}\n`)
 }
@@ -25,39 +25,20 @@ const log = (text: string): void => {
 // ---------- the warm bench ----------
 
 let benchStarting: Promise<Bench> | undefined
-const bench = (): Promise<Bench> => {
-  benchStarting ??= Bench.start()
+const bench = async (): Promise<Bench> => {
+  const current = await benchStarting?.catch(() => undefined)
+  if (current?.alive) return current
+  if (current) {
+    log('Chrome is gone: starting a new one')
+    await current.close().catch(() => undefined)
+  }
+  benchStarting = Bench.start()
   return benchStarting
 }
 
 // ---------- helpers ----------
 
-const run = (command: string, args: string[]): Promise<{ stdout: string; stderr: string }> =>
-  new Promise((resolve) => {
-    execFile(command, args, { cwd: toolsDir, maxBuffer: 16 * 1024 * 1024 }, (_error, stdout, stderr) =>
-      resolve({ stdout: String(stdout), stderr: String(stderr) }),
-    )
-  })
-
 const seconds = (since: number): string => `${((Date.now() - since) / 1000).toFixed(1)} s`
-
-interface SeedResult {
-  vectors: number
-  created: number
-  written: number
-  changed: string[]
-  findings: { name: string; level: string; rule: string; message: string }[]
-  problems: string[]
-}
-
-async function seed(): Promise<SeedResult | string> {
-  const { stdout, stderr } = await run('node', ['src/seed-poses.ts', '--json'])
-  try {
-    return JSON.parse(stdout.trim().split('\n').pop() ?? '') as SeedResult
-  } catch {
-    return `seed failed:\n${(stderr || stdout).split('\n').slice(0, 30).join('\n')}`
-  }
-}
 
 /** Check these vectors in the warm page and attach the images that were asked for. */
 async function inspect(
@@ -108,14 +89,28 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.map(
 const flag = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback)
 
 const TOOLS: Record<string, Tool> = {
+  vectors_draw: {
+    description:
+      'Draw new icons from compact specs: writes them, lists them in their categories, checks everything and returns the faults and one image. Send every icon the first time, then only the blocks you change; "- name" drops one.',
+    schema: {
+      type: 'object',
+      properties: { spec: { type: 'string', description: 'One block per icon, each starting "= name category"' } },
+      required: ['spec'],
+    },
+    async call(args) {
+      const { text, image } = await draw(String(args['spec']), bench)
+      const content: Content[] = [{ type: 'text', text }]
+      if (image) content.push({ type: 'image', data: image.toString('base64'), mimeType: 'image/png' })
+      return content
+    },
+  },
   vectors_apply: {
     description:
-      'Write a batch file of vectors (recipes and poses), seed the vector files, run the quick geometry check, verify every new or changed vector in the warm browser, and return the report with a sheet image (large, 16/24/48 px, nearest existing vectors) and a motion filmstrip. One call per iteration. `source` is the whole TypeScript file (copy the shape of packages/core/src/batches/batch-12.ts); `batch` is its number (default: the next one). Without `source` it just re-seeds and re-checks.',
+      'Write a batch file of vectors (recipes, poses and categories), list each in its category, seed the vector files, verify every new or changed vector in the warm browser, run the lint, type, name and seed checks, and return the report with a sheet image (large, 16/24/48 px, nearest existing vectors) and a motion filmstrip. One call per iteration. `source` is the whole TypeScript file (the vector-craft skill shows its shape); It is saved as batches/<category>/<first vector>.ts, so keep the first vector when fixing. Without `source` it just re-seeds and re-checks.',
     schema: {
       type: 'object',
       properties: {
         source: { type: 'string', description: 'Full contents of the batch file' },
-        batch: { type: 'integer', description: 'Batch number; default is the next free one' },
         names: {
           type: 'array',
           items: { type: 'string' },
@@ -129,26 +124,39 @@ const TOOLS: Record<string, Tool> = {
       const note: string[] = []
       const started = Date.now()
       let t = Date.now()
-      let batch = typeof args['batch'] === 'number' ? args['batch'] : (batchNumbers().at(-1) ?? 0) + 1
+      let file = ''
+      const filed: string[] = []
       if (typeof args['source'] === 'string') {
-        const file = batchFile(batch)
+        const placed = placeBatch(args['source'])
+        if (typeof placed === 'string') return [{ type: 'text', text: placed }]
+        file = placed.file
+        mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, args['source'])
-        await run('../node_modules/.bin/biome', ['check', '--write', file])
-        writeBatchIndex()
+        await biome(file)
+        filed.push(...(await categorise(file)).map((p) => `  problem: ${p}`))
         note.push(`write ${seconds(t)}`)
-      } else batch = batchNumbers().at(-1) ?? 0
+      }
       writeBatchIndex() // a batch file added by hand is registered too
       t = Date.now()
-      const result = await seed()
+      const own = typeof args['source'] === 'string' ? await namesIn(file) : strings(args['names'])
+      const result = await seed(own)
       note.push(`seed ${seconds(t)}`)
       if (typeof result === 'string') return [{ type: 'text', text: result }]
-      const lines = [`seed: ${result.created} created, ${result.written} rewritten (batch ${batch})`]
+      const lines = [
+        `seed: ${result.created} created, ${result.written} rewritten${file ? ` (${file.slice(file.indexOf('batches/'))})` : ''}`,
+      ]
       for (const f of result.findings) lines.push(`  ${f.name}: ${f.level} ${f.rule}: ${f.message}`)
       for (const p of result.problems) lines.push(`  problem: ${p}`)
+      lines.push(...filed)
       const names = strings(args['names']).length ? strings(args['names']) : result.changed
       const content: Content[] = [{ type: 'text', text: lines.join('\n') }]
       if (names.length) {
         content.push(...(await inspect(names, flag(args['sheet'], true), flag(args['motion'], true), true, note)))
+      }
+      if (typeof args['source'] === 'string') {
+        t = Date.now()
+        content.push({ type: 'text', text: await projectCheck([file], own) })
+        note.push(`checks ${seconds(t)}`)
       }
       note.push(`total ${seconds(started)}`)
       content.push({ type: 'text', text: `timing: ${note.join(', ')}` })
@@ -200,10 +208,10 @@ const TOOLS: Record<string, Tool> = {
     },
     call(args) {
       const words = strings(args['words']).map((w) => w.toLowerCase())
-      const names = readdirSync(vectorDir)
-        .filter((f) => f.endsWith('.svg'))
-        .map((f) => f.slice(0, -4))
+      const names = listVectorFiles()
+        .map((f) => f.name)
         .filter((n) => words.some((w) => n.includes(w)))
+        .slice(0, 200)
       return Promise.resolve([
         { type: 'text', text: names.length ? names.join(', ') : `no vector contains: ${words.join(', ')}` },
       ])
@@ -217,9 +225,10 @@ const TOOLS: Record<string, Tool> = {
       required: ['names'],
     },
     call(args) {
+      const paths = new Map(listVectorFiles().map((f) => [f.name, f.path]))
       const removed = strings(args['names']).filter((n) => {
-        const file = fileURLToPath(new URL(`${n}.svg`, vectorDir))
-        if (!/^[a-z0-9-]+$/.test(n) || !existsSync(file)) return false
+        const file = paths.get(n)
+        if (file === undefined) return false
         rmSync(file)
         return true
       })

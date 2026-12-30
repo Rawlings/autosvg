@@ -85,57 +85,7 @@ main {
   margin-left: 0;
 }
 
-/* search */
-.search {
-  position: relative;
-  display: block;
-  flex: 1;
-  max-width: 360px;
-  min-width: 0;
-  color: var(--ink-3);
-}
-.search svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  translate: 0 -50%;
-}
-.search input {
-  width: 100%;
-  height: 40px;
-  padding: 0 40px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-}
-.search input::placeholder {
-  color: var(--ink-3);
-}
-.search input:focus {
-  outline: none;
-  border-color: var(--ink);
-}
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-.search kbd {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  translate: 0 -50%;
-  padding: 1px 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  font-size: 11px;
-}
-.search input:focus ~ kbd {
-  display: none;
-}
-
 /* two-column pages: content + rail */
-.library-body,
 .studio-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -158,108 +108,8 @@ main {
   margin-bottom: 16px;
 }
 
-/* ---------- vector grid ---------- */
+/* ---------- the vector's stage and the rail ---------- */
 
-.grid {
-  --tile: 32px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--tile) + 64px), 1fr));
-  gap: 4px;
-}
-.lib-section {
-  padding-top: 8px;
-}
-.lib-section + .lib-section {
-  margin-top: 64px;
-}
-.lib-section-head {
-  margin: 0 0 4px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line-strong);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.lib-cat-head {
-  margin: 36px 0 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.lib-cat-head span {
-  margin-left: 8px;
-  color: var(--ink-3);
-  font-weight: 400;
-}
-.tile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 14px;
-  width: 100%;
-  padding: 24px 6px 16px;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
-  transition: background 0.12s var(--ease);
-}
-.tile:hover {
-  background: var(--sunken);
-}
-.tile[aria-pressed='true'] {
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--ink);
-}
-.tile-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink-3);
-  font-size: 12px;
-}
-.tile[aria-pressed='true'] .tile-name {
-  color: var(--ink);
-}
-.tile[data-status='warn']::after,
-.tile[data-status='fail']::after {
-  content: '';
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--warn);
-}
-.tile[data-status='fail']::after {
-  background: var(--bad);
-}
-.tile[data-dim='true'] {
-  opacity: 0.25;
-}
-.empty {
-  padding: 64px 0;
-  text-align: center;
-  color: var(--ink-3);
-}
-
-/* ---------- rail: detail ---------- */
-
-.detail {
-  display: grid;
-  gap: 24px;
-}
-.detail-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.detail h2 {
-  font-size: 15px;
-}
 .detail-stage {
   display: grid;
   place-items: center;
@@ -267,38 +117,6 @@ main {
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
-}
-.facts {
-  display: grid;
-  gap: 12px;
-}
-.facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-}
-.facts dt {
-  color: var(--ink-3);
-  flex: none;
-}
-.facts dd {
-  text-align: right;
-}
-.facts dd[data-status='pass'] {
-  color: var(--good);
-}
-.facts dd[data-status='warn'] {
-  color: var(--warn);
-}
-.facts dd[data-status='fail'] {
-  color: var(--bad);
-}
-.actions {
-  display: flex;
-  gap: 8px;
-}
-.actions .btn {
-  flex: 1;
 }
 .rail section + section {
   padding-top: 32px;
@@ -642,7 +460,6 @@ main {
   .studio-main {
     position: static;
   }
-  .library-body,
   .studio-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -923,26 +740,14 @@ main {
   }
 }
 
-/* the library detail's actions: one main way on, three more beside it */
-.detail .actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.detail .actions .btn.primary {
-  grid-column: 1 / -1;
-}
-.detail .actions .btn {
-  text-align: center;
-}
-.detail-tip {
-  margin: -8px 0 0;
-  font-size: 12px;
-}
-
 /* the player inside the Library's detail */
 .player {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+}
+.player > * {
+  min-width: 0;
 }
 .player-reset {
   display: flex;

@@ -15,24 +15,26 @@ A pnpm workspace in TypeScript (strict), formatted and linted with Biome. Rules 
 
 | Command                                  | Does                                                                                                 |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                               | the app, with the dev-server endpoint that saves icons to `packages/vectors/svg/`                      |
+| `pnpm dev`                               | the app, with the dev-server endpoint that saves icons to `packages/vectors/svg/<category>/`                    |
 | `pnpm build` / `pnpm preview`            | production build of the app into `apps/studio/dist/`, and a server for it                            |
 | `pnpm seed` / `pnpm seed:check`          | write every icon file from its recipe and the pose table / verify only                               |
 | `pnpm css`                               | regenerate `poses.css` (only when the number of pose channels or beats changes)                      |
-| `pnpm export`                            | every name as a static SVG, a sprite and a manifest in `export/` (generated, not committed)          |
+| `pnpm export`                            | every name as a static SVG, a sprite and a manifest in `export/` (generated, not committed; one sprite per category)          |
 | `pnpm typecheck`                         | `tsc` in every package                                                                               |
 | `pnpm lint` / `pnpm format`              | Biome: check / check and write the fixes                                                             |
 | `pnpm quick <names>` / `--all` | checks recipes from their numbers in under a second, no browser: bounds, centring, grid, narrow gaps, loose ends (`pnpm seed` runs it on every file it writes) |
 | `pnpm geom "<expression>"` | Paper.js in Node: rotate, scale, union or subtract shapes and print paste-ready path data |
 | `pnpm verify-vectors <names> [--sheet] [--motion]` | checks icons in a headless Chrome in about 5 s and draws them (large, 16/24/48 px, motion frames) to `.cache/vectors/` |
 | `pnpm hero` | redraws the README banner (`docs/hero.svg`) from the vectors in the set |
-| `pnpm check`                             | lint, typecheck and `seed:check`: what to run before a commit                                        |
+| `pnpm set:check` | names, folders and batch layout ([NAMING.md](../NAMING.md)) |
+| `pnpm scale` | builds the app against 100,000 synthetic icons and measures it |
+| `pnpm check` | lint, typecheck, `seed:check` and `set:check`: what to run before a commit |
 
 ## Layout
 
 ```
 packages/
-  vectors/     the vector files (svg/), the source of truth, and the list of them as a module
+  vectors/     the vector files (svg/<category>/), the source of truth, the set as a module and its Vite plugin
   core/      the rules and the drawing: spec tokens, geometry, parametric recipes, the pose table. No DOM
   runtime/   what a consumer loads: <autosvg>, <autosvg-morph> and the stylesheets (css/)
   checks/    everything that judges a vector: rule lint, raster measurement, Paper.js shape analysis, audits
@@ -163,11 +165,21 @@ import { renderIcon } from '@autosvg/runtime'
 renderIcon('mic-off', { stroke: 0.75 }, { inline: true }) // a plain static SVG with the state baked in
 ```
 
-`renderIcon` does not touch the DOM; a Node script imports it from `@autosvg/runtime/render`. For consumers that cannot use CSS (an `<img>`, a mask, a design tool), `pnpm export` writes every name as a plain static SVG to `export/svg/` (states baked in, so `mic-off.svg` has its slash) with a `sprite.svg` (one `<symbol>` per name: `<use href="sprite.svg#mic-off">`) and a `manifest.json` of name → base icon and state.
+`renderIcon` does not touch the DOM; a Node script imports it from `@autosvg/runtime/render`. For consumers that cannot use CSS (an `<img>`, a mask, a design tool), `pnpm export` writes every name as a plain static SVG to `export/svg/` (states baked in, so `mic-off.svg` has its slash) with `sprite/<category>.svg` (one `<symbol>` per name: `<use href="sprite/sound.svg#mic-off">`) and a `manifest.json` of name → base icon and state.
 
-### Weight
+### Loading: only what you use
 
-Measured with a production build of the runtime entry (every icon, every recipe, the state table, `<autosvg>`): about 283 KB minified, 48 KB gzipped for 235 icons, which is roughly 0.2 KB gzipped per icon. `<autosvg-morph>` adds about 12 KB (4 KB gzipped). The styles are 14.6 KB for `poses.css` (2.9 KB gzipped), 2.9 KB for `icons.css` (1.3 KB gzipped) and 2.3 KB for `morph.css` (1 KB gzipped), and they do not grow with the icon count. Per-icon motion is a handful of `data-` attributes in the SVG (about 350 bytes on average).
+The set is built to reach 100,000 icons, so a page never downloads all of it. It gets a small index (names by category,
+state names, search words), and drawings arrive in packs of 256 as they are asked for. `<autosvg>` does this by itself.
+Recipes are fetched only when `--autosvg-radius` or `--autosvg-curve` differ from the set's own values. A Vite app adds
+the plugin:
+
+```js
+import { vectorSet } from '@autosvg/vectors/vite' // plugins: [vectorSet()]
+```
+
+Without options it serves drawings only; `apps/studio/vector-set.ts` shows how to add recipes, aliases and search words.
+From JavaScript, load before drawing: `await ensureVectors(['bell'])`, then `renderIcon('bell')`.
 
 ## Browser support
 

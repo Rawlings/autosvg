@@ -6,20 +6,18 @@
 // `pnpm seed` runs the same check on every vector file it writes. `pnpm verify-vectors` is still the final word: it measures pixels.
 import { quickCheck } from '@autosvg/checks/quick'
 import { RECIPES, stripStateShapes } from '@autosvg/core'
-import { VECTORS } from '@autosvg/vectors'
+import { getVector, vectorNames } from '@autosvg/vectors'
 
 /** The shapes of a vector at the default look: from its recipe, or from its file. */
 export function vectorMarkup(name: string): string | undefined {
   const recipe = RECIPES[name]
   if (recipe) return recipe({ r: 1, c: 0 }).join('\n')
-  const file = VECTORS.find((vector) => vector.name === name)
+  const file = getVector(name)
   return file && stripStateShapes(file.svg.replace(/^[\s\S]*?<svg\b[^>]*>/, '').replace(/<\/svg>\s*$/, ''))
 }
 
 const args = process.argv.slice(2)
-const names = args.includes('--all')
-  ? VECTORS.map((vector) => vector.name)
-  : args.filter((arg) => !arg.startsWith('--'))
+const names = args.includes('--all') ? vectorNames() : args.filter((arg) => !arg.startsWith('--'))
 if (names.length === 0) throw new Error('name some vectors, or pass --all')
 
 let failed = 0

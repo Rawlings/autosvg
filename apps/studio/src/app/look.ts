@@ -3,7 +3,8 @@
 //
 // The style numbers themselves belong to the engine (it publishes them as --autosvg-* on the page); this file saves and restores them.
 import { DEFAULT_STYLE, type Style } from '@autosvg/core'
-import { api, getSnapshot, subscribe as subscribeEngine, VECTORS } from '@autosvg/engine'
+import { api, getSnapshot, subscribe as subscribeEngine } from '@autosvg/engine'
+import { hasVector } from '@autosvg/vectors'
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_COLOR, isColor } from '../lib/materials.ts'
 import { withBase } from './router.tsx'
@@ -22,7 +23,7 @@ const STYLE_KEYS = Object.keys(DEFAULT_STYLE) as (keyof Style)[]
 let state: LookState = { vector: DEFAULT_VECTOR, color: DEFAULT_COLOR }
 const listeners = new Set<() => void>()
 
-const isVector = (name: string | null | undefined): name is string => !!name && VECTORS.some((i) => i.name === name)
+const isVector = (name: string | null | undefined): name is string => !!name && hasVector(name)
 
 function writeInk(): void {
   document.documentElement.style.setProperty('--look-ink', state.color)

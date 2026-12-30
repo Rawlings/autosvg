@@ -1,6 +1,6 @@
 import { renderIcon } from '@autosvg/engine'
 import { type HTMLAttributes, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { useEngine } from '../../app/hooks.ts'
+import { useEngine, useLoadedName } from '../../app/hooks.ts'
 
 export interface FxProps extends HTMLAttributes<HTMLDivElement> {
   name: string
@@ -42,10 +42,13 @@ export const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 /** The vector as a CSS mask, at the stroke, radius and curve of the Look (and a thicker stroke when the effect wants one). */
 export function useMask(name: string, thicker = 1): string {
   const { style } = useEngine()
+  const [shown, ready] = useLoadedName(name, style)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `ready` redraws once the recipe for a new radius or curve arrives
   return useMemo(() => {
-    const svg = renderIcon(name, { ...style, stroke: style.stroke * thicker }, { inline: true })
+    if (!shown) return 'linear-gradient(transparent, transparent)' // masks everything out until the drawing is here
+    const svg = renderIcon(shown, { ...style, stroke: style.stroke * thicker }, { inline: true })
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
-  }, [name, style, thicker])
+  }, [shown, ready, style, thicker])
 }
 
 /**
@@ -55,9 +58,12 @@ export function useMask(name: string, thicker = 1): string {
 export function useRaster(name: string, n: number, thicker = 1.5): Float32Array | undefined {
   const { style } = useEngine()
   const [grid, setGrid] = useState<Float32Array>()
+  const [shown, ready] = useLoadedName(name, style)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `ready` redraws once the recipe for a new radius or curve arrives
   useEffect(() => {
+    if (!shown) return
     let live = true
-    const svg = renderIcon(name, { ...style, stroke: style.stroke * thicker }, { inline: true }).replace(
+    const svg = renderIcon(shown, { ...style, stroke: style.stroke * thicker }, { inline: true }).replace(
       '<svg ',
       `<svg width="${n * 8}" height="${n * 8}" `,
     )
@@ -79,7 +85,7 @@ export function useRaster(name: string, n: number, thicker = 1.5): Float32Array 
     return () => {
       live = false
     }
-  }, [name, style, n, thicker])
+  }, [shown, ready, style, n, thicker])
   return grid
 }
 

@@ -1,11 +1,11 @@
 // The vector you are carrying. Where you are says which one: /studio/<vector> on the Studio, ?vector=<vector> on the other pages.
 // A page with neither shows the one you carried last, and every link in the header takes it along.
-import { VECTORS } from '@autosvg/engine'
+import { hasVector } from '@autosvg/vectors'
 import { useCallback } from 'react'
 import { setLook, useLook } from './look.ts'
 import { useRouter } from './router.tsx'
 
-const isVector = (name: string | null | undefined): name is string => !!name && VECTORS.some((i) => i.name === name)
+const isVector = (name: string | null | undefined): name is string => !!name && hasVector(name)
 
 /** The vector named by this address, if it names one. */
 export function vectorInAddress(path: string, params: URLSearchParams): string | undefined {

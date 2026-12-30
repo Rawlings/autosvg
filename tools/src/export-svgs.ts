@@ -3,13 +3,13 @@
 //   pnpm export [outDir]        (default: export/ in the repository root; a given directory is relative to where you run it)
 //
 // Base vectors are written without any pose data; every name that is a vector in a state (mic-off, arrow-left, cloud-done ...)
-// is written with that state baked in. Also writes sprite.svg (one <symbol> per name, for <use href="sprite.svg#mic-off">) and manifest.json: name -> { base, state }.
+// is written with that state baked in. Also writes sprite/<category>.svg (one <symbol> per name, for <use href="sprite/sound.svg#mic-off">) and manifest.json: name -> { base, state }.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_STYLE, POSE_ATTR, stripStateShapes } from '@autosvg/core'
 import { type Resolved, renderIcon, resolve, stateNames } from '@autosvg/runtime/render'
-import { VECTORS } from '@autosvg/vectors'
+import { vectorCategory, vectorNames } from '@autosvg/vectors'
 import { root } from './paths.ts'
 
 const out = process.argv[2] ? resolvePath(process.argv[2]) : fileURLToPath(new URL('export/', root))
@@ -31,8 +31,9 @@ const tidyTransforms = (svg: string): string =>
     .replace(/ transform=""/g, '')
 
 const manifest: Record<string, Resolved> = {}
-const symbols: string[] = []
-const names = [...VECTORS.map((i) => i.name), ...stateNames()]
+/** one sprite per category: a single sprite of a very large set is too big to ship */
+const symbols = new Map<string, string[]>()
+const names = [...vectorNames(), ...stateNames()]
 
 for (const name of names) {
   const found = resolve(name)
@@ -41,17 +42,23 @@ for (const name of names) {
   const svg = tidyTransforms(found.state ? drawn : plain(drawn))
   writeFileSync(`${out}/svg/${name}.svg`, `${svg.trim()}\n`)
   const inner = svg.replace(/^<svg\b[^>]*>\s*/, '').replace(/\s*<\/svg>\s*$/, '')
-  symbols.push(
+  const category = vectorCategory(found.base) ?? 'other'
+  const sprite = symbols.get(category) ?? []
+  symbols.set(category, sprite)
+  sprite.push(
     `<symbol id="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${DEFAULT_STYLE.stroke}" stroke-linecap="${DEFAULT_STYLE.cap}" stroke-linejoin="${DEFAULT_STYLE.join}">\n${inner}\n</symbol>`,
   )
   manifest[name] = found
 }
 
-writeFileSync(
-  `${out}/sprite.svg`,
-  `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n${symbols.join('\n')}\n</svg>\n`,
-)
-writeFileSync(`${out}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`)
+mkdirSync(`${out}/sprite`, { recursive: true })
+for (const [category, list] of symbols) {
+  writeFileSync(
+    `${out}/sprite/${category}.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n${list.join('\n')}\n</svg>\n`,
+  )
+}
+writeFileSync(`${out}/manifest.json`, `${JSON.stringify(manifest)}\n`)
 console.log(
-  `${names.length} SVG files in ${out}/svg (${VECTORS.length} vectors, ${names.length - VECTORS.length} states)`,
+  `${names.length} SVG files in ${out}/svg (${vectorNames().length} vectors, ${names.length - vectorNames().length} states), ${symbols.size} sprites`,
 )

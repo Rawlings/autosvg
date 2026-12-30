@@ -1165,7 +1165,7 @@ export const POSES: Record<string, PoseSpec> = {
 }
 
 /** Add poses to the table (the table is written in batches). */
-function addPoses(more: Record<string, PoseSpec>): void {
+export function addPoses(more: Record<string, PoseSpec>): void {
   Object.assign(POSES, more)
 }
 

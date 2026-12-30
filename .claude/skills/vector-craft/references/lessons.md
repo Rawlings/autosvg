@@ -17,6 +17,9 @@ Each entry says what was seen. No evidence, no lesson (see AGENTS.md).
 
 ## Entries
 
+### Anything per-vector and eager breaks the site at scale
+- Seen: with every SVG, recipe and pose bundled, 323 icons already made a 1 MB script. With an index, packs of 256 and a virtualized grid, `pnpm scale` at 100,000 gave first icons in 0.5 s, about 600 DOM nodes and 22 ms search. A full-page screenshot of that grid crashes Chrome: capture the viewport only. New batches go in `batches/<category>/` (fetched on demand); numbered `batch-<n>.ts` files are bundled into the app.
+
 ### Inner detail needs room (promoted to checklist 1)
 - Seen: a flashlight switch 2.5 from its walls gave "narrow gap 0.91px" (two parallel stretches, 3 long). Moving the walls to 3.5 from the switch passed. Short near-misses (a dot 1.0 from a line end, as in the alert-triangle) are not reported: the raster check only reports stretches 3 or more long.
 

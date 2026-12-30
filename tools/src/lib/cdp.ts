@@ -23,6 +23,11 @@ export class Page {
   #nextId = 1
   #pending = new Map<number, Pending>()
 
+  /** False once the connection to Chrome is gone: nothing sent after that can be answered. */
+  get connected(): boolean {
+    return this.#socket.readyState === WebSocket.OPEN
+  }
+
   private constructor(socket: WebSocket) {
     this.#socket = socket
     socket.addEventListener('message', (event) => {
@@ -33,6 +38,11 @@ export class Page {
       this.#pending.delete(message.id)
       if (message.error) waiting.reject(new Error(message.error.message))
       else waiting.resolve(message.result)
+    })
+    // Chrome can quit under us; without this every call still waiting for it would wait for ever.
+    socket.addEventListener('close', () => {
+      for (const waiting of this.#pending.values()) waiting.reject(new Error('Chrome is gone'))
+      this.#pending.clear()
     })
   }
 
@@ -46,9 +56,24 @@ export class Page {
   }
 
   send<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+    if (!this.connected) return Promise.reject(new Error('Chrome is gone'))
     const id = this.#nextId++
     return new Promise<T>((resolve, reject) => {
-      this.#pending.set(id, { resolve: (value) => resolve(value as T), reject })
+      // a page that stops answering (Chrome open but hung) must not hang the caller either
+      const timer = setTimeout(() => {
+        this.#pending.delete(id)
+        reject(new Error(`Chrome did not answer ${method} in 60 s`))
+      }, 60_000)
+      this.#pending.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer)
+          resolve(value as T)
+        },
+        reject: (error) => {
+          clearTimeout(timer)
+          reject(error)
+        },
+      })
       this.#socket.send(JSON.stringify({ id, method, params }))
     })
   }
@@ -82,12 +107,12 @@ export class Page {
     throw new Error(`timed out waiting for ${condition}`)
   }
 
-  /** The whole page as a PNG, at 2x. */
-  async screenshot(width: number): Promise<Buffer> {
+  /** The whole page as a PNG, at 2x unless told otherwise. */
+  async screenshot(width: number, scale = 2): Promise<Buffer> {
     const height = await this.evaluate<number>(
       "Math.ceil((document.querySelector('.grid')?.getBoundingClientRect().bottom ?? document.documentElement.scrollHeight) + 14)",
     )
-    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false })
+    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false })
     const { data } = await this.send<{ data: string }>('Page.captureScreenshot', { format: 'png' })
     return Buffer.from(data, 'base64')
   }
@@ -113,7 +138,8 @@ export async function launchChrome(): Promise<Browser> {
     { stdio: ['ignore', 'ignore', 'pipe'] },
   )
   const stop = async (): Promise<void> => {
-    const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()))
+    const gone = child.exitCode !== null || child.signalCode !== null
+    const exited = gone ? Promise.resolve() : new Promise<void>((resolve) => child.once('exit', () => resolve()))
     child.kill()
     await exited
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

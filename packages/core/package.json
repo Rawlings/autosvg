@@ -11,7 +11,8 @@
     "./geo": "./src/geo.ts",
     "./recipes": "./src/recipes.ts",
     "./poses": "./src/poses/index.ts",
-    "./kit": "./src/recipe-kit.ts"
+    "./kit": "./src/recipe-kit.ts",
+    "./batch-files": "./src/batches/files.ts"
   },
   "files": [
     "src"
@@ -20,6 +21,13 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@types/node": "catalog:"
+  },
+  "imports": {
+    "#batches": {
+      "node": "./src/batches/node.ts",
+      "default": "./src/batches/browser.ts"
+    }
   }
 }

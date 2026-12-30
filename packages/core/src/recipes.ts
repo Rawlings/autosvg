@@ -18,7 +18,7 @@ import { at as nth, type Point } from './util.ts'
 export type { Recipe, RecipeParams } from './recipe-kit.ts'
 
 /** Add recipes to the table (the table is written in batches, each with its own helpers). */
-function addRecipes(more: Record<string, Recipe>): void {
+export function addRecipes(more: Record<string, Recipe>): void {
   Object.assign(RECIPES, more)
 }
 

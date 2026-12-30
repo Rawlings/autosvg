@@ -135,7 +135,7 @@ So the set holds from 1 to 1.5. Heavier weights need per-icon retuning (more spa
 
 ## Structure
 
-- One icon = one file in `packages/vectors/svg/`, `noun-modifier.svg`, kebab-case. An icon with a recipe is generated from its recipe plus the pose table (`pnpm seed`); an icon without one keeps the geometry in its file, and the pose table adds its motion.
+- One icon = one file, `packages/vectors/svg/<category>/<name>.svg`, named as [NAMING.md](NAMING.md) says. An icon with a recipe is generated from its recipe plus the pose table (`pnpm seed`); an icon without one keeps the geometry in its file, and the pose table adds its motion.
 - Canonical root, nothing else:
   `viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`.
 - Shapes carry geometry only: no `fill`, `stroke`, `opacity`, `id`, `class`, `style`, `transform`, filters or masks.

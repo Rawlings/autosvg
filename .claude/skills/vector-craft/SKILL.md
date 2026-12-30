@@ -5,17 +5,20 @@ description: Draw, verify and add icons to this set (recipes, poses, checks). Us
 
 # vector-craft
 
-Read `references/lessons.md` first (the checklist is short). Then:
+## New icons
 
-0. **Check the concept is new** (`ls packages/vectors/svg | grep -i <word>`, and a synonym) and decide its silhouette in one line.
-1. **Draw one icon first.** Add it to a batch file `packages/core/src/batches/batch-<n>.ts` (copy the latest batch: `recipes` and `poses` together; helpers come from `recipe-kit.ts` and `poses/dsl.ts`). Register the batch at the bottom of `recipes.ts` and `poses/table.ts` (`addRecipes(...)`, `addPoses(...)`).
-2. `pnpm seed` writes the icon file from the recipe and runs the quick geometry check on it at once (bounds, centring with the exact shift, grid, gaps, loose ends). Fix what it prints before anything else. The shape count in `P(n, ...)` must match the recipe.
-   Then list the new name in its category in `packages/vectors/src/categories.ts` (see STRUCTURE.md); `pnpm categories:check` fails without it.
-   - Diagonal or composite shapes: `pnpm geom "pp.transform(...)"` / `pp.boolean(...)` prints paste-ready path data. Junctions: `cubicAt`, `ellipsePoint`, `superPoint`, `rotateAbout` in `geo.ts`.
-   - Poses: use the archetypes in `poses/dsl.ts` (`swing`, `rattle`, `flicker`, `press`, `lift`, `pop`, `stagger`); they keep every motion big enough to see.
-3. `pnpm verify-vectors <name> --sheet --motion` runs verify, pose lint and perf audit and writes `.cache/vectors/sheet.png` and `motion.png`. **Look at both images** and at the `~ looks like` line (a near copy of an existing icon) (16, 24 and 48 px, neighbours, and the motion frames). Done means every check passes and the render is good, not only the checks.
-4. Fix and repeat, at most 4 rounds per icon, then stop and ask.
-5. Then do the rest of the batch the same way, in one command: `pnpm verify-vectors a b c d --sheet --motion`.
-6. Before finishing: `pnpm check`.
+Do not draw them in this conversation: it carries too much context. Do not read lessons, batches or tool sources first.
+
+1. **Concept check**, once for all names: `ls packages/vectors/svg/*/ | grep -iE "word|synonym|..."`. Drop what already exists. Names follow [NAMING.md](../../../NAMING.md); many at once: names first.
+2. **Draw**: the `icon-drawer` agent, with the names (up to 10 per agent) and a note for any that could be read two ways.
+3. **Blind check**: the `icon-judge` agent, with only the absolute path of `.cache/draw/blind.png`. Compare its answers with `.cache/draw/blind-key.json`; a synonym is right.
+4. Only for the ones it got wrong: `SendMessage` to the same drawer, naming what each was read as ("teapot was read as kettle"), and ask it to redraw those. One round, no second judging.
+5. Report what was drawn, what is weak (both agents' view) and what the judge missed.
+
+No icon agents here? Run `pnpm draw <spec file>` yourself (format: the top of `tools/src/lib/spec.ts`; the rules: `.claude/agents/icon-drawer.md`).
+
+## Changing existing icons, or the tooling
+
+Read `references/lessons.md` first. Batch files (`packages/core/src/batches/<category>/`) are plain TypeScript: edit one, then `mcp__autosvg__vectors_apply` without `source` (it re-seeds and re-checks). Booleans and anything the compact format cannot say: `mcp__autosvg__vectors_geom`, then `vectors_apply` with a whole batch file as `source`.
 
 Motion and state must be real: a state is a persistent condition of the object, a motion a real verb; when in doubt leave it out. Parameters, not behaviours: the library only sets CSS numbers.

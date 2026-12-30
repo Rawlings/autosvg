@@ -1,5 +1,7 @@
 import { CHANNEL_VAR, channelsOf, POSES } from '@autosvg/core'
+import { statesFor } from '@autosvg/runtime'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { useVectorsReady, WITH_POSE } from '../../app/hooks.ts'
 import { playOn } from '../motion/play.ts'
 
 interface Props {
@@ -15,9 +17,11 @@ interface Props {
  * vector needs: the 2D tiles follow by themselves, and the 3D view reads the same numbers from a copy of the vector.
  */
 export function PoseBar({ vector, target, onPose }: Props) {
-  const states = POSES[vector]?.states ?? []
+  // the states are known from the set's index; the motion and its name arrive with the pose
+  const ready = useVectorsReady([vector], WITH_POSE)
+  const states = statesFor(vector)
   const label = POSES[vector]?.labels[0] || 'motion'
-  const hasMotion = channelsOf(vector).includes(1)
+  const hasMotion = ready && channelsOf(vector).includes(1)
   const [stop, setStop] = useState(0)
   const [repeat, setRepeat] = useState(false)
   const [playing, setPlaying] = useState(false)

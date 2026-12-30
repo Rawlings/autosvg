@@ -1,4 +1,5 @@
 import { readParams } from '../glyph.ts'
+import { ensureVectors, needsLoading, resolve } from '../render.ts'
 import { type MorphPlan, morphPlan } from './plan.ts'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -47,6 +48,14 @@ class AutosvgMorph extends HTMLElement {
     p.curve = Math.round(Math.min(1.2, Math.max(0, p.curve)) * 20) / 20
     const key = [from, to, p.radius, p.curve].join('|')
     if (key === this.#key) return
+    if ([from, to].some((n) => needsLoading(resolve(n)?.base ?? n, p))) {
+      ensureVectors([from, to], p).then(
+        () => this.isConnected && this.render(),
+        // biome-ignore lint/suspicious/noConsole: a pack that did not load should be visible to the developer
+        (e: unknown) => console.warn(e instanceof Error ? e.message : e),
+      )
+      return
+    }
     this.#key = key
     try {
       let plan = planCache.get(key)

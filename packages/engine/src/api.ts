@@ -13,10 +13,10 @@ import {
   STYLE,
 } from '@autosvg/checks'
 import * as pp from '@autosvg/checks/paper'
-import { DEFAULT_STYLE, POSES, RECIPES, SPEC, type Style } from '@autosvg/core'
+import { DEFAULT_STYLE, POSES, RECIPES, SPEC, type Style, withPose } from '@autosvg/core'
 import * as geo from '@autosvg/core/geo'
-import { morphPlan, renderIcon, stateNames } from '@autosvg/runtime'
-import { getVector, registerVector, VECTORS } from '@autosvg/vectors'
+import { ensureVectors, morphPlan, renderIcon, stateNames } from '@autosvg/runtime'
+import { getVector, hasVector, registerVector, vectorCategory, vectorNames } from '@autosvg/vectors'
 import { canonical, normal, SIZE } from './markup.ts'
 import { coverageFor, looseText, measureSVG } from './measure.ts'
 import {
@@ -36,10 +36,19 @@ import {
 export const getSVG = (): string => canonical(markup())
 
 /** `what` is a vector name, a whole <svg>, or inner shapes: this is the <svg> to measure. */
-function svgOf(what: string): string {
-  const named = getVector(what)
-  if (named) return renderIcon(named.name, STYLE, { inline: true })
+async function svgOf(what: string): Promise<string> {
+  if (hasVector(what)) {
+    await ensureVectors([what], STYLE)
+    return renderIcon(what, STYLE, { inline: true })
+  }
   return what.trim().startsWith('<svg') ? what : canonical(what)
+}
+
+/** The names a whole-set tool works on, with their drawings loaded. Pass names: the whole set is a lot at scale. */
+async function loaded(names: readonly string[] | undefined, params = STYLE): Promise<readonly string[]> {
+  const wanted = names ? names.filter(hasVector) : vectorNames()
+  await ensureVectors(wanted, params)
+  return wanted
 }
 
 const issueText = (r: LintResult): string => `${r.status}: ${r.label} | ${r.detail}`
@@ -88,7 +97,7 @@ export const api = {
   deliberate: DELIBERATE,
   /** Every vector file's name. */
   get vectors(): string[] {
-    return VECTORS.map((i) => i.name)
+    return [...vectorNames()]
   },
   /** Names that are a vector in one of its states (mic-off, eye-off, lock-open, unlock ...): no files, the same vector drawn with --autosvg-state set. */
   aliases: stateNames(),
@@ -114,10 +123,14 @@ export const api = {
     clearArtwork()
   },
 
+  /** Fetch drawings, so `render` and the other synchronous calls can use these names. */
+  ensure: (names: readonly string[]): Promise<void> => ensureVectors(names, STYLE),
+
   /** Load a vector from the set by name into the editor. */
-  load(name: string): string {
+  async load(name: string): Promise<string> {
+    await ensureVectors([name])
     const vector = getVector(name)
-    if (!vector) throw new Error(`No vector "${name}". Available: ${api.vectors.join(', ')}`)
+    if (!vector) throw new Error(`No vector "${name}"`)
     setName(name)
     replaceArtwork(vector.svg)
     return getSVG()
@@ -143,7 +156,7 @@ export const api = {
    * Returns { ok, issues, hints }. Run it, apply the hints, run it again until ok.
    */
   async verify(what: string): Promise<VerifyReport> {
-    const svg = svgOf(what)
+    const svg = await svgOf(what)
     const m = await measureSVG(svg)
     const issues: string[] = []
     const hints: string[] = []
@@ -194,7 +207,7 @@ export const api = {
 
   /** Measure a vector by name, a full <svg>, or inner shapes: ink, optical centre, extent, narrow gaps. */
   async inspect(what: string) {
-    const svg = svgOf(what)
+    const svg = await svgOf(what)
     const m = await measureSVG(svg)
     return {
       ink: +(m.coverage * 100).toFixed(1),
@@ -214,10 +227,10 @@ export const api = {
   },
 
   /** Measure the whole set. Returns the median plus every vector that is an outlier or has a warning. */
-  async audit() {
+  async audit(names?: readonly string[]) {
     const rows = []
-    for (const vector of VECTORS) {
-      rows.push({ name: vector.name, ...(await measureSVG(renderIcon(vector.name, STYLE, { inline: true }))) })
+    for (const name of await loaded(names)) {
+      rows.push({ name, ...(await measureSVG(renderIcon(name, STYLE, { inline: true }))) })
     }
     const medInk = median(rows.map((r) => r.coverage))
     const medExtent = median(rows.map((r) => Math.max(r.w, r.h)))
@@ -239,7 +252,7 @@ export const api = {
       if (why.length) flagged.push(`${r.name}: ${why.join('; ')}`)
     }
     // performance is part of the audit: what the set costs the browser (see checks/src/perf-audit.ts)
-    const perf = await perfAudit()
+    const perf = await perfAudit(names)
     for (const f of perf.flagged) flagged.push(`performance: ${f}`)
     return {
       count: rows.length,
@@ -255,18 +268,19 @@ export const api = {
    * Agent-only: write the canvas to its vector file (packages/vectors/svg/<name>.svg) through the dev server.
    * There is deliberately no Save button in the page. A new name creates a new vector.
    */
-  async save(name: string = getName()): Promise<{ saved: string }> {
-    if (!name) throw new Error('Name the vector: autosvg.save("my-vector")')
+  async save(name: string = getName(), category = vectorCategory(name)): Promise<{ saved: string }> {
+    if (!name) throw new Error('Name the vector: autosvg.save("my-vector", "tools")')
+    if (!category) throw new Error(`A new vector needs a category: autosvg.save("${name}", "tools")`)
     // The style controls only preview; files always get the set's own look.
     const svg = normal(getSVG())
     const res = await fetch('/__save-vector', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name, svg }),
+      body: JSON.stringify({ name, category, svg }),
     })
     const out: { ok: boolean; error?: string } = await res.json()
     if (!out.ok) throw new Error(out.error)
-    registerVector({ name, svg })
+    registerVector({ name, svg }, category)
     nameArtwork(name)
     return { saved: name }
   },
@@ -310,16 +324,17 @@ export const api = {
     const exempt: Record<string, string> = {}
     let responsive = 0
     let noFeatures = 0
-    for (const vector of names ? VECTORS.filter((i) => names.includes(i.name)) : VECTORS) {
-      const c = await coverageFor(vector.name)
+    const wanted = await loaded(names, { ...DEFAULT_STYLE, radius: 0 })
+    for (const name of wanted) {
+      const c = await coverageFor(name)
       if (!c) continue
-      if (c.exempt) exempt[vector.name] = c.exempt
+      if (c.exempt) exempt[name] = c.exempt
       else if (!c.corners && !c.circles) noFeatures++
-      else if (c.reasons.length) missing[vector.name] = c.reasons.join('; ')
+      else if (c.reasons.length) missing[name] = c.reasons.join('; ')
       else responsive++
     }
     return {
-      vectors: VECTORS.length,
+      vectors: wanted.length,
       responsive,
       noFeatures,
       exempt,
@@ -334,16 +349,19 @@ export const api = {
    */
   async recipeStatus(names?: readonly string[]) {
     const stale: Record<string, string> = {}
-    for (const name of Object.keys(RECIPES).filter((n) => !names || names.includes(n))) {
+    // a radius away from the default makes the browser fetch the recipes
+    const wanted = await loaded(names, { ...DEFAULT_STYLE, radius: 0 })
+    let recipes = 0
+    for (const name of wanted) {
+      const recipe = RECIPES[name]
       const vector = getVector(name)
-      if (!vector) {
-        stale[name] = 'no saved vector'
-        continue
-      }
-      const d = await inkDiff(renderIcon(name, DEFAULT_STYLE, { inline: true }), normal(vector.svg))
+      if (!recipe || !vector) continue
+      recipes++
+      const drawn = canonical(withPose(name, recipe({ r: 1, c: 0 }).join('\n')), DEFAULT_STYLE)
+      const d = await inkDiff(drawn, normal(vector.svg))
       if (d > 0.02) stale[name] = `differs from the saved file by ${(d * 100).toFixed(1)}%`
     }
-    return { recipes: Object.keys(RECIPES).length, stale }
+    return { recipes, stale }
   },
 
   /** Gallery vector size in px (16 to 64). */
@@ -355,20 +373,21 @@ export const api = {
    * Which vectors break at each weight? For every weight, lists vectors that fail a rule or have strokes
    * closer than one stroke width. Restores the current style afterwards.
    */
-  async sweep(weights: readonly number[] = [1, 1.25, 1.5, 1.75, 2, 2.5]) {
+  async sweep(weights: readonly number[] = [1, 1.25, 1.5, 1.75, 2, 2.5], names?: readonly string[]) {
+    const wanted = await loaded(names)
     const keep = { ...STYLE }
     const out: Record<number, { count: number; broken: Record<string, string> }> = {}
     try {
       for (const w of weights) {
         STYLE.stroke = w
         const broken: Record<string, string> = {}
-        for (const vector of VECTORS) {
-          const svg = renderIcon(vector.name, STYLE, { inline: true })
+        for (const name of wanted) {
+          const svg = renderIcon(name, STYLE, { inline: true })
           const lintFail = lintSVG(svg).find((r) => r.status === 'fail')
           const m = await analyse(svg)
           const gap = m.gaps[0]
-          if (lintFail) broken[vector.name] = lintFail.label
-          else if (gap) broken[vector.name] = `gap ${gap.clear}px`
+          if (lintFail) broken[name] = lintFail.label
+          else if (gap) broken[name] = `gap ${gap.clear}px`
         }
         out[w] = { count: Object.keys(broken).length, broken }
       }
@@ -390,15 +409,15 @@ export const api = {
   poses: POSES,
   /** The plan for turning one vector into another: a path pair per stroke, how much of the ink fades, how far it travels, and `rough` when a plain swap suits the pair better. */
   /** The vectors that look most like each given vector (default: all of them), with how different they are. A near copy is a duplicate. */
-  nearest: (names?: readonly string[], k?: number) => nearestVectors(names ?? VECTORS.map((i) => i.name), k),
-  morphPlan: (from: string, to: string, params?: Partial<Style>) => morphPlan(from, to, { ...STYLE, ...params }),
+  nearest: (names?: readonly string[], k?: number) => nearestVectors(names ?? vectorNames(), k),
+  morphPlan: async (from: string, to: string, params?: Partial<Style>) => {
+    const style = { ...STYLE, ...params }
+    await ensureVectors([from, to], style)
+    return morphPlan(from, to, style)
+  },
   /** Morph audit: every vector into the next (or the given pairs): same commands at both ends, on the canvas, cheap to plan. */
-  morphAudit: (pairs?: readonly (readonly [string, string])[]) =>
-    morphAudit(
-      pairs,
-      VECTORS.map((i) => i.name),
-      STYLE,
-    ),
+  morphAudit: async (pairs?: readonly (readonly [string, string])[], names?: readonly string[]) =>
+    morphAudit(pairs, await loaded(pairs ? pairs.flat() : names), STYLE),
 
   getSVG,
 }

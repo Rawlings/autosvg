@@ -1,132 +1,107 @@
-import type { Status } from '@autosvg/checks'
-import { DEFAULT_STYLE, POSES, RECIPES } from '@autosvg/core'
-import { api, lintSVG, overall, renderIcon, VECTORS } from '@autosvg/engine'
-import { resolve, stateNames } from '@autosvg/runtime'
-import { bySection, categoryOf } from '@autosvg/vectors'
+import { api } from '@autosvg/engine'
+import { bySection, hasVector } from '@autosvg/vectors'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { useCopy, useEngine } from '../app/hooks.ts'
-import { Link, useRouter } from '../app/router.tsx'
-import { Glyph } from '../components/Glyph.tsx'
-import { SEARCH_TERMS } from '../data/search-terms.ts'
-import { cssVars } from '../lib/css.ts'
-import { Player } from './motion/Player.tsx'
+import { useEngine } from '../app/hooks.ts'
+import { useRouter } from '../app/router.tsx'
+import { VectorDetail } from '../components/library/VectorDetail.tsx'
+import { type GridHandle, VectorGrid } from '../components/library/VectorGrid.tsx'
+import { filterNames, searchTexts, useVectorIndex } from '../components/library/vector-index.ts'
 
-interface Group {
-  id: string
-  label: string
-  categories: { id: string; label: string; vectors: readonly { name: string }[] }[]
+/** The Library's address: the search, the category filter and the selected vector all survive a reload. */
+function address(q: string, category: string, vector: string | null): string {
+  const query = new URLSearchParams()
+  if (q) query.set('q', q)
+  if (category) query.set('category', category)
+  if (vector) query.set('vector', vector)
+  const search = query.toString()
+  return search ? `/?${search}` : '/'
 }
 
 export default function Library() {
   const snap = useEngine()
   const { params, navigate } = useRouter()
-  const [q, setQ] = useState('')
-  const search = useRef<HTMLInputElement>(null)
   const selected = params.get('vector')
+  const category = params.get('category') ?? ''
+  const urlQuery = params.get('q') ?? ''
+  const search = useRef<HTMLInputElement>(null)
+  const grid = useRef<GridHandle>(null)
+  const { names, withStates, counts } = useVectorIndex()
 
-  // the status of each vector, judged as the current style settings draw it
+  // the box answers at once; the address follows a moment later (and leads when it changes from elsewhere)
+  const [q, setQ] = useState(urlQuery)
+  const written = useRef(urlQuery)
+  useEffect(() => {
+    if (urlQuery === written.current) return
+    written.current = urlQuery
+    setQ(urlQuery)
+  }, [urlQuery])
+  useEffect(() => {
+    if (q === written.current) return
+    const timer = setTimeout(() => {
+      written.current = q
+      navigate(address(q, category, selected), { replace: true })
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [q, category, selected, navigate])
+
+  // the search text of the whole set is made once, when the page has nothing better to do
+  useEffect(() => {
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(searchTexts, 500)
+      return () => clearTimeout(timer)
+    }
+    const idle = requestIdleCallback(() => searchTexts())
+    return () => cancelIdleCallback(idle)
+  }, [])
+
+  const term = useDeferredValue(q)
   const style = useDeferredValue(snap.style)
-  const status = useMemo(
-    () =>
-      Object.fromEntries(VECTORS.map((i) => [i.name, overall(lintSVG(renderIcon(i.name, style, { inline: true })))])),
-    [style],
-  )
-  const attention = Object.values(status).filter((s) => s !== 'pass').length
-  const withStates = VECTORS.filter((i) => POSES[i.name]?.states?.length).length
+  const shown = useMemo(() => filterNames(names, term, category), [names, term, category])
 
-  const shown = useMemo(() => {
-    const term = q.trim().toLowerCase()
-    // a name that is a vector in one of its states (arrow-left, mic-off, unlock) finds that vector
-    const viaState = new Set(
-      term
-        ? stateNames()
-            .filter((n) => n.includes(term))
-            .flatMap((n) => resolve(n)?.base ?? [])
-        : [],
-    )
-    const matches = (name: string): boolean =>
-      !term ||
-      name.includes(term) ||
-      viaState.has(name) ||
-      !!SEARCH_TERMS[name]?.includes(term) ||
-      !!categoryOf(name)?.label.toLowerCase().includes(term)
-    return VECTORS.filter((i) => matches(i.name))
-  }, [q])
-
-  // with no search, the grid reads in the set's own order: sections, then categories; a vector nobody filed shows last
-  const groups = useMemo(() => {
-    if (q.trim()) return null
-    const sections: Group[] = bySection().map((s) => ({
-      id: s.id,
-      label: s.label,
-      categories: s.categories
-        .map((c) => ({ id: c.id, label: c.label, vectors: shown.filter((v) => categoryOf(v.name)?.id === c.id) }))
-        .filter((c) => c.vectors.length),
-    }))
-    const unfiled = shown.filter((v) => !categoryOf(v.name))
-    if (unfiled.length)
-      sections.push({
-        id: 'unfiled',
-        label: 'Not in a category yet',
-        categories: [{ id: 'unfiled', label: 'Unfiled', vectors: unfiled }],
-      })
-    return sections.filter((s) => s.categories.length)
-  }, [q, shown])
-
-  const select = (name: string | null) => navigate(name ? `/?vector=${name}` : '/', { replace: true })
-
-  const grid = (list: readonly { name: string }[]) => (
-    <ul className="grid" style={cssVars({ '--tile': `${snap.tile}px` })}>
-      {list.map((i) => (
-        <li key={i.name}>
-          <button
-            type="button"
-            className="tile"
-            aria-pressed={selected === i.name}
-            data-status={status[i.name]}
-            onClick={() => select(selected === i.name ? null : i.name)}
-            onDoubleClick={() => navigate(`/showcase?vector=${i.name}`)}
-            title={status[i.name] === 'pass' ? i.name : `${i.name}: ${status[i.name]}`}
-          >
-            <Glyph name={i.name} size={snap.tile} />
-            <span className="tile-name">{i.name}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
+  const select = (name: string | null) => navigate(address(q, category, name), { replace: true })
+  const close = () => {
+    if (selected) grid.current?.focus(selected)
+    select(null)
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = /input|textarea|select/i.test(document.activeElement?.tagName ?? '')
+      const at = document.activeElement
+      const typing = /input|textarea|select/i.test(at?.tagName ?? '')
       if (e.key === '/' && !typing) {
         e.preventDefault()
         search.current?.focus()
-      } else if (e.key === 'Escape') {
-        if (typing && document.activeElement instanceof HTMLElement) document.activeElement.blur()
-        else if (typing) return
-        else if (selected) select(null)
+      } else if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (typing && at instanceof HTMLElement) at.blur()
+        else if (selected && !document.querySelector('.look-panel')) close()
       }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   })
 
+  const sections = useMemo(
+    () =>
+      bySection()
+        .map((s) => ({ ...s, categories: s.categories.filter((c) => counts.get(c.id)) }))
+        .filter((s) => s.categories.length),
+    [counts],
+  )
+
   return (
-    <div className="page library">
+    <div className="page library" data-detail={selected && hasVector(selected) ? 'open' : undefined}>
       <div className="page-head">
         <div>
           <h1>Vectors</h1>
           <p className="lede">
-            {VECTORS.length} vectors, {withStates} with states
-            {attention ? `, ${attention} needing attention` : ''}
+            {names.length.toLocaleString('en')} vectors, {withStates.toLocaleString('en')} with states
           </p>
         </div>
       </div>
 
       <div className="library-body">
-        <section aria-label="Vector grid">
-          <div className="toolbar">
+        <section aria-label="Vector grid" className="lib-main">
+          <div className="lib-toolbar">
             <label className="search">
               <svg
                 viewBox="0 0 24 24"
@@ -153,7 +128,28 @@ export default function Library() {
               {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a <kbd> is not focusable; this is a decorative key hint */}
               <kbd aria-hidden="true">/</kbd>
             </label>
-            <label className="inline-field">
+            <select
+              className="lib-category"
+              aria-label="Category"
+              value={category}
+              onChange={(e) => {
+                written.current = q
+                navigate(address(q, e.target.value, selected), { replace: true })
+              }}
+            >
+              <option value="">All categories</option>
+              {sections.map((s) => (
+                <optgroup key={s.id} label={s.label}>
+                  <option value={`section-${s.id}`}>All {s.label.toLowerCase()}</option>
+                  {s.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <label className="inline-field lib-size">
               <span>Size</span>
               <input
                 type="range"
@@ -167,92 +163,25 @@ export default function Library() {
             </label>
           </div>
 
-          {shown.length ? (
-            groups ? (
-              groups.map((section) => (
-                <div key={section.id} className="lib-section">
-                  <h2 className="lib-section-head">{section.label}</h2>
-                  {section.categories.map((c) => (
-                    <section key={c.id} aria-label={c.label}>
-                      <h3 className="lib-cat-head">
-                        {c.label} <span>{c.vectors.length}</span>
-                      </h3>
-                      {grid(c.vectors)}
-                    </section>
-                  ))}
-                </div>
-              ))
-            ) : (
-              grid(shown)
-            )
-          ) : (
-            <p className="empty">No vectors match “{q}”.</p>
-          )}
+          <VectorGrid
+            ref={grid}
+            names={shown}
+            grouped={!term.trim()}
+            size={snap.tile}
+            style={style}
+            selected={selected}
+            onSelect={(name) => select(selected === name ? null : name)}
+            onOpen={(name) => navigate(`/showcase?vector=${name}`)}
+          />
+          {!shown.length && <p className="empty">{term ? `No vectors match “${term}”.` : 'No vectors here.'}</p>}
         </section>
 
-        <aside className="rail" aria-label="Details">
-          {selected && VECTORS.some((i) => i.name === selected) && (
-            <Detail key={selected} name={selected} status={status[selected] ?? 'pass'} onClose={() => select(null)} />
+        <aside className="lib-detail" aria-label="Details">
+          {selected && hasVector(selected) && (
+            <VectorDetail key={selected} name={selected} style={style} onClose={close} />
           )}
         </aside>
       </div>
     </div>
-  )
-}
-
-function Detail({ name, status, onClose }: { name: string; status: Status; onClose: () => void }) {
-  const [copied, copy] = useCopy()
-  const [stop, setStop] = useState(0) // the state the player has the vector in; 0 is its normal look
-  const states = POSES[name]?.states ?? []
-  const state = states[stop - 1] ?? ''
-  const pose = POSES[name]
-  const file = VECTORS.find((i) => i.name === name)
-  return (
-    <section className="detail">
-      <div className="detail-head">
-        <h2>{name}</h2>
-        <button type="button" className="text-btn" onClick={onClose} aria-label="Close details">
-          Close
-        </button>
-      </div>
-      <Player name={name} onStop={setStop} />
-      <dl className="facts">
-        <div>
-          <dt>Checks</dt>
-          <dd data-status={status}>{status === 'pass' ? 'Passing' : status === 'warn' ? 'Warnings' : 'Failing'}</dd>
-        </div>
-        <div>
-          <dt>Shape</dt>
-          <dd>{RECIPES[name] ? 'Follows radius and curve' : 'Fixed geometry'}</dd>
-        </div>
-        {states.length > 0 && (
-          <div>
-            <dt>States</dt>
-            <dd>{states.join(', ')}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Motion</dt>
-          <dd>{pose?.labels[0] || 'None'}</dd>
-        </div>
-      </dl>
-      <div className="actions">
-        <Link to={`/showcase?vector=${name}`} className="btn primary">
-          See it in 3D
-        </Link>
-        <Link to={`/studio/${name}`} className="btn">
-          Studio
-        </Link>
-        <button
-          type="button"
-          className="btn"
-          onClick={() =>
-            copy(state ? renderIcon(`${name}-${state}`, DEFAULT_STYLE, { inline: true }) : (file?.svg ?? ''))
-          }
-        >
-          {copied ? 'Copied' : 'Copy SVG'}
-        </button>
-      </div>
-    </section>
   )
 }

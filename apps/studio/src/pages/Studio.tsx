@@ -1,5 +1,7 @@
-import { POSES, SPEC } from '@autosvg/core'
-import { api, getSnapshot, setSourceText, VECTORS } from '@autosvg/engine'
+import { SPEC } from '@autosvg/core'
+import { api, getSnapshot, setSourceText } from '@autosvg/engine'
+import { ensureVectors, statesFor } from '@autosvg/runtime'
+import { hasVector, vectorNames, vectorPosition } from '@autosvg/vectors'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useChecks, useCopy, useEngine } from '../app/hooks.ts'
 import { Link, useRouter } from '../app/router.tsx'
@@ -14,8 +16,8 @@ export default function Studio() {
   const snap = useEngine()
   const { path, navigate } = useRouter()
   const param = path.split('/')[2] || ''
-  const known = VECTORS.some((i) => i.name === param)
-  const states = POSES[snap.name]?.states ?? []
+  const known = hasVector(param)
+  const states = statesFor(snap.name)
   const paramRef = useRef(param)
   paramRef.current = param
 
@@ -26,27 +28,37 @@ export default function Studio() {
 
   // the address names the vector: load it, and follow the engine if something else (an agent) loads another
   useEffect(() => {
-    if (known) {
-      if (getSnapshot().name !== param) api.load(param)
-    } else {
-      navigate(
-        `/studio/${getSnapshot().name || (VECTORS.some((i) => i.name === 'layers') ? 'layers' : (VECTORS[0]?.name ?? ''))}`,
-        { replace: true },
-      )
+    if (!known) {
+      const current = getSnapshot().name
+      const first = hasVector('layers') ? 'layers' : (vectorNames()[0] ?? '')
+      navigate(`/studio/${hasVector(current) ? current : first}`, { replace: true })
+      return
     }
+    // fetch first, then load only if the address still says so: drawings can arrive out of order when stepping quickly
+    ensureVectors([param])
+      .then(() => {
+        if (paramRef.current === param && getSnapshot().name !== param) return api.load(param)
+        return undefined
+      })
+      // biome-ignore lint/suspicious/noConsole: a pack that did not load should be visible to the developer
+      .catch((e: unknown) => console.warn(e instanceof Error ? e.message : e))
   }, [param, known, navigate])
+  // only a change of the engine's vector moves the address: what was on the canvas before this page opened does not
+  const seen = useRef(snap.name)
   useEffect(() => {
-    const live = snap.name
-    if (live && live !== paramRef.current) navigate(`/studio/${live}`, { replace: true })
+    if (snap.name === seen.current) return
+    seen.current = snap.name
+    if (snap.name && snap.name !== paramRef.current) navigate(`/studio/${snap.name}`, { replace: true })
   }, [snap.name, navigate])
 
-  const idx = VECTORS.findIndex((i) => i.name === snap.name)
+  // stepping goes from the address, so two quick steps move two places even while a drawing is still on its way
   const go = useCallback(
     (d: number) => {
-      const next = VECTORS[(idx + d + VECTORS.length) % VECTORS.length]
-      if (next) navigate(`/studio/${next.name}`)
+      const names = vectorNames()
+      const next = names[(vectorPosition(param) + d + names.length) % names.length]
+      if (next) navigate(`/studio/${next}`)
     },
-    [idx, navigate],
+    [param, navigate],
   )
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,7 +76,7 @@ export default function Studio() {
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link to={snap.name ? `/?vector=${snap.name}` : '/'}>Library</Link>
           <span aria-hidden="true">/</span>
-          <h1>{snap.name || 'Untitled'}</h1>
+          <h1>{snap.name || (known ? param : 'Untitled')}</h1>
         </nav>
         <div className="studio-actions">
           <div className="stepper">
@@ -163,7 +175,7 @@ export default function Studio() {
 
           <section>
             <h2>Beside its neighbours</h2>
-            <Neighbours name={snap.name} idx={idx} svg={svg} />
+            <Neighbours name={snap.name} svg={svg} />
           </section>
 
           <details className="fold">
@@ -179,7 +191,7 @@ export default function Studio() {
 /** The markup that uses this vector, with the state when it has one: what to paste into a page. */
 function Usage({ name }: { name: string }) {
   const [copied, copy] = useCopy()
-  const states = POSES[name]?.states ?? []
+  const states = statesFor(name)
   const snippet = states.length
     ? `<autosvg name="${name}"></autosvg>\n<autosvg name="${name}" state="${states[0]}"></autosvg>`
     : `<autosvg name="${name}"></autosvg>`
@@ -194,10 +206,11 @@ function Usage({ name }: { name: string }) {
   )
 }
 
-function Neighbours({ name, idx, svg }: { name: string; idx: number; svg: string }) {
-  if (idx < 0) return <p className="muted">Load a vector to compare it.</p>
-  const around: string[] = []
-  for (let d = -3; d <= 3; d++) around.push(VECTORS[(idx + d + VECTORS.length) % VECTORS.length]?.name ?? '')
+function Neighbours({ name, svg }: { name: string; svg: string }) {
+  const at = vectorPosition(name)
+  if (at < 0) return <p className="muted">Load a vector to compare it.</p>
+  const names = vectorNames()
+  const around = Array.from({ length: 7 }, (_, i) => names[(at + i - 3 + names.length) % names.length] ?? '')
   return (
     <ul className="context">
       {around.map((n) => (

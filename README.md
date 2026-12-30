@@ -88,6 +88,7 @@ That is a ringing, mutable microphone and a bell, themed by CSS variables and fo
 - [AGENTS.md](AGENTS.md): how an AI agent works in this repo
 - [SPEC.md](SPEC.md): the rules every vector has to pass
 - [STRUCTURE.md](STRUCTURE.md): how the set is organised, and where the next vectors are needed
+- [NAMING.md](NAMING.md): how vectors, folders and files are named, and how to make many at once
 - [docs/USAGE.md](docs/USAGE.md): loading it, driving it, exporting it, working on it
 
 ## License
