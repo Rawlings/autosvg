@@ -1,13 +1,12 @@
 // Written from compact specs (tools/src/lib/spec.ts). Plain TypeScript: edit it by hand if you need to.
-import { ALL, lift, P, type PoseSpec, pop, press, rattle } from '../../poses/dsl.ts'
-import { dot, path, R, type Recipe, rect } from '../../recipe-kit.ts'
+import { ALL, lift, P, type PoseSpec, press, rattle } from '../../poses/dsl.ts'
+import { path, R, type Recipe, rect } from '../../recipe-kit.ts'
 
 export const categories: Record<string, string> = {
   'tooth-whitening-strip': 'health',
   'sonic-brush-head': 'health',
   'travel-toothbrush-case': 'health',
   'kids-toothbrush': 'health',
-  'disclosing-tablet': 'health',
 }
 
 export const recipes: Record<string, Recipe> = {
@@ -39,16 +38,6 @@ export const recipes: Record<string, Recipe> = {
     path('M6 11.5L6 6.5'),
     path('M8.5 11.5L8.5 6.5'),
   ],
-  'disclosing-tablet': () => [
-    path(
-      'M9 5C7.8 5 7.2 3 5.5 3C3.8 3 3 4.8 3 6.5C3 8.8 4.2 9.8 4.5 12C5 14.5 5 17 6.5 17C8 17 7.5 13 9 13S10 17 11.5 17C13 17 13 14.5 13.5 12C13.8 9.8 15 8.8 15 6.5C15 4.8 14.2 3 12.5 3C10.8 3 10.2 5 9 5Z',
-    ),
-    path('M12.5 17C12.5 15.5 14.5 14.5 17 14.5S21.5 15.5 21.5 17S19.5 19.5 17 19.5S12.5 18.5 12.5 17Z'),
-    path('M12.5 17L12.5 19C12.5 20.5 14.5 21.5 17 21.5S21.5 20.5 21.5 19L21.5 17'),
-    dot(6.5, 7.5),
-    dot(10, 9.5),
-    dot(7, 11),
-  ],
 }
 
 export const poses: Record<string, PoseSpec> = {
@@ -56,5 +45,4 @@ export const poses: Record<string, PoseSpec> = {
   'sonic-brush-head': P(4, ['rattle'], rattle([0, 1, 2], [13.75, 12], 0.8)),
   'travel-toothbrush-case': P(5, ['lift'], lift([1, 2, 3], [9.5, 11.5], 1.2)),
   'kids-toothbrush': P(4, ['rattle'], rattle(ALL, [11.94, 12.25], 1)),
-  'disclosing-tablet': P(6, ['pop'], pop([1, 2], [17, 18], 0.12)),
 }

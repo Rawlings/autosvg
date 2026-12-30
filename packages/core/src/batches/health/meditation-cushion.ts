@@ -12,7 +12,6 @@ export const categories: Record<string, string> = {
   'open-hands-heart': 'health',
   'umbrella-over-head': 'health',
   'figure-hugging-knees': 'health',
-  'figure-under-cloud': 'health',
 }
 
 export const recipes: Record<string, Recipe> = {
@@ -83,13 +82,6 @@ export const recipes: Record<string, Recipe> = {
     path('M8 10C5.5 12.5 4.5 16.5 4.5 21L8 21L13 12.5L17 21L20 21'),
     path('M8.3 11.5C9.3 15.5 12 18 16 16.5'),
   ],
-  'figure-under-cloud': (p) => [
-    path(
-      'M7 10C5 10 3.5 8.8 3.5 7S5 4 7 4.2C8 2.8 10 2 12 2.5C13.8 2.9 15 4 15.5 5.3C18 4.7 20.5 6 20.5 7.8C20.5 9.2 19.2 10 17.5 10Z',
-    ),
-    round(12, 14.5, 2.5, p),
-    path('M7 21.5C7 19 9.2 17.5 12 17.5S17 19 17 21.5'),
-  ],
 }
 
 export const poses: Record<string, PoseSpec> = {
@@ -107,5 +99,4 @@ export const poses: Record<string, PoseSpec> = {
   'open-hands-heart': P(5, ['offer'], lift(0, [12, 10.5], 1.2)),
   'umbrella-over-head': P(4, ['shelter'], swing([0, 1], [17, 17.5], 6)),
   'figure-hugging-knees': P(3, ['rock'], swing(ALL, [7.5, 21], 6)),
-  'figure-under-cloud': P(3, ['loom'], lift(0, [12, 6.18], -1)),
 }

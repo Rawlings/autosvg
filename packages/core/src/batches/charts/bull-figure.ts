@@ -4,7 +4,6 @@ import { dot, path, pline, R, type Recipe, rect, round } from '../../recipe-kit.
 
 export const categories: Record<string, string> = {
   'bull-figure': 'charts',
-  'bear-market-figure': 'charts',
   'ticker-board': 'charts',
   'trading-screens': 'charts',
   'waterfall-chart': 'charts',
@@ -21,14 +20,6 @@ export const recipes: Record<string, Recipe> = {
     dot(10, 12),
     dot(14, 12),
     path('M10.5 17L13.5 17'),
-  ],
-  'bear-market-figure': (p) => [
-    path('M12 4.5C17 4.5 20.5 8 20.5 13S17 21.5 12 21.5S3.5 18 3.5 13S7 4.5 12 4.5Z'),
-    path('M5.43 7.36C3 6.5 2.8 2.8 6 2.7C8 2.6 9 3.7 8.96 4.98'),
-    path('M18.57 7.36C21 6.5 21.2 2.8 18 2.7C16 2.6 15 3.7 15.04 4.98'),
-    dot(8.5, 11),
-    dot(15.5, 11),
-    round(12, 16, 3, p),
   ],
   'ticker-board': (p) => [
     rect(2.5, 5.5, 19, 13, R(2, p, 6.5)),
@@ -75,7 +66,6 @@ export const poses: Record<string, PoseSpec> = {
     rattle(ALL, [12, 21.5], 0.9),
     on([0, 1], [12, 6.04], pulse(1, { t: 0.3, w: 0.5, y: -0.8 })),
   ),
-  'bear-market-figure': P(6, ['pop'], pop(ALL, [12, 12.1], 0.1)),
   'ticker-board': P(
     5,
     ['lift'],
